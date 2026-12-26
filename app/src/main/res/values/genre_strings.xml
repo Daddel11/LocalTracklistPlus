@@ -1,0 +1,9 @@
+<resources>
+    <string name="genre_title">Browse genres</string>
+    <string name="genre_description">Audius uploaders ordered by their highest-ranked track in this week\'s genre trending chart. Select an uploader to search songs in the catalog.</string>
+    <string name="genre_error">Could not load Audius trending tracks.</string>
+    <string name="genre_retry">Retry</string>
+    <string name="genre_empty">No trending uploaders found for this genre.</string>
+    <string name="genre_ranked_track">Trending track #%1$d: %2$s</string>
+    <string name="genre_search_artist">Search songs</string>
+</resources>

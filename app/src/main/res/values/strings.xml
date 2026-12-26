@@ -2,9 +2,14 @@
     <string name="app_name">LocalTracklist+</string>
     <string name="plus_home">Home</string>
     <string name="plus_search">Suche</string>
+    <string name="streaming_catalog">Katalog</string>
+    <string name="streaming_add_error">Playlist konnte nicht aktualisiert werden.</string>
     <string name="plus_radio">Radio</string>
-    <string name="plus_library">Bibliothek</string>
+    <string name="plus_genres">Entdecken</string>
+    <string name="plus_podcasts">Pod</string>
+    <string name="plus_library">Bib</string>
     <string name="plus_radio_favorites">Radio-Favoriten</string>
+    <string name="plus_podcast_favorites">Pod-Favoriten</string>
     <string name="plus_downloads">Offline-Playlists</string>
     <string name="plus_local_search">Erweiterte lokale Suche</string>
     <string name="plus_settings">Einstellungen</string>
@@ -15,5 +20,5 @@
     <string name="plus_playlists">Playlists</string>
     <string name="plus_search_hint">Titel, Album oder Interpret</string>
     <string name="plus_search_title">Deine Musik finden</string>
-    <string name="plus_search_description">Durchsuche lokale Titel, Alben und Interpreten. Online-Kataloge folgen in einer späteren Version.</string>
+    <string name="plus_search_description">Lokale Titel, Alben und Interpreten durchsuchen.</string>
 </resources>

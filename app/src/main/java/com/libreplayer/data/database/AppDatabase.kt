@@ -23,6 +23,8 @@ import com.libreplayer.data.database.entity.PlaylistEntity
 import com.libreplayer.data.database.entity.PlaylistSongEntity
 import com.libreplayer.data.database.entity.RecentlyPlayedEntity
 import com.libreplayer.data.database.entity.SongEntity
+import com.libreplayer.data.database.entity.StreamingTrackEntity
+import com.libreplayer.data.database.dao.StreamingPlaylistDao
 
 @Database(
     entities = [
@@ -39,8 +41,9 @@ import com.libreplayer.data.database.entity.SongEntity
         CatalogTrackEntity::class,
         CatalogPlaylistEntryEntity::class,
         DownloadEntity::class,
+        StreamingTrackEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -52,4 +55,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun importedRootDao(): ImportedRootDao
     abstract fun playlistDao(): PlaylistDao
     abstract fun recentlyPlayedDao(): RecentlyPlayedDao
+    abstract fun streamingPlaylistDao(): StreamingPlaylistDao
 }

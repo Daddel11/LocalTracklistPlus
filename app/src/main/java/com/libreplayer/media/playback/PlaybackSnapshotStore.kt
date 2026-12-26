@@ -2,6 +2,8 @@ package com.libreplayer.media.playback
 
 import android.content.Context
 import com.libreplayer.data.radio.RadioStation
+import com.libreplayer.data.podcast.PodcastEpisode
+import com.libreplayer.streaming.StreamingTrack
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -14,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 
-enum class PlaybackSource { LOCAL, RADIO }
+enum class PlaybackSource { LOCAL, RADIO, PODCAST, STREAMING }
 
 data class PlaybackSnapshot(
     val queueIds: List<String> = emptyList(),
@@ -25,6 +27,10 @@ data class PlaybackSnapshot(
     val playWhenReady: Boolean = false,
     val activeSource: PlaybackSource = PlaybackSource.LOCAL,
     val currentRadio: RadioStation? = null,
+    val currentPodcast: PodcastEpisode? = null,
+    val podcastPositionMs: Long = 0L,
+    val currentStream: StreamingTrack? = null,
+    val streamPositionMs: Long = 0L,
 )
 
 class PlaybackSnapshotStore internal constructor(private val dataStore: DataStore<Preferences>) {
@@ -38,10 +44,12 @@ class PlaybackSnapshotStore internal constructor(private val dataStore: DataStor
             repeatMode = preferences[KEY_REPEAT_MODE] ?: 0,
             shuffleEnabled = preferences[KEY_SHUFFLE_ENABLED] ?: false,
             playWhenReady = preferences[KEY_PLAY_WHEN_READY] ?: false,
-            activeSource = if (preferences[KEY_ACTIVE_SOURCE] == PlaybackSource.RADIO.name) {
-                PlaybackSource.RADIO
-            } else PlaybackSource.LOCAL,
+            activeSource = PlaybackSource.entries.firstOrNull { it.name == preferences[KEY_ACTIVE_SOURCE] } ?: PlaybackSource.LOCAL,
             currentRadio = decodeRadioStation(preferences[KEY_RADIO]),
+            currentPodcast = decodePodcastEpisode(preferences[KEY_PODCAST]),
+            podcastPositionMs = preferences[KEY_PODCAST_POSITION] ?: 0L,
+            currentStream = decodeStreamingTrack(preferences[KEY_STREAM]),
+            streamPositionMs = preferences[KEY_STREAM_POSITION] ?: 0L,
         )
     }
 
@@ -59,6 +67,18 @@ class PlaybackSnapshotStore internal constructor(private val dataStore: DataStor
             preferences[KEY_ACTIVE_SOURCE] = snapshot.activeSource.name
             snapshot.currentRadio?.let { preferences[KEY_RADIO] = encodeRadioStation(it) }
                 ?: preferences.remove(KEY_RADIO)
+            snapshot.currentPodcast?.let { preferences[KEY_PODCAST] = encodePodcastEpisode(it) }
+                ?: preferences.remove(KEY_PODCAST)
+            preferences[KEY_PODCAST_POSITION] = snapshot.podcastPositionMs
+            snapshot.currentStream?.let { preferences[KEY_STREAM] = encodeStreamingTrack(it) }
+                ?: preferences.remove(KEY_STREAM)
+            preferences[KEY_STREAM_POSITION] = snapshot.streamPositionMs
+        }
+    }
+
+    internal suspend fun preventLocalAutoplay() {
+        dataStore.edit { preferences ->
+            preferences[KEY_PLAY_WHEN_READY] = false
         }
     }
 
@@ -77,6 +97,10 @@ class PlaybackSnapshotStore internal constructor(private val dataStore: DataStor
     companion object {
         private val KEY_ACTIVE_SOURCE = stringPreferencesKey("playback_active_source")
         private val KEY_RADIO = stringPreferencesKey("playback_radio_descriptor")
+        private val KEY_PODCAST = stringPreferencesKey("playback_podcast_descriptor")
+        private val KEY_PODCAST_POSITION = longPreferencesKey("playback_podcast_position")
+        private val KEY_STREAM = stringPreferencesKey("playback_stream_descriptor")
+        private val KEY_STREAM_POSITION = longPreferencesKey("playback_stream_position")
         private val KEY_QUEUE = stringPreferencesKey("playback_queue")
         private val KEY_CURRENT_INDEX = intPreferencesKey("playback_current_index")
         private val KEY_POSITION_MS = longPreferencesKey("playback_position_ms")

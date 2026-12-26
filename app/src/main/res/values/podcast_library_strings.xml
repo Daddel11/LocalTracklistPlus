@@ -1,0 +1,12 @@
+<resources>
+    <string name="podcast_favorites_title">Favorite podcasts</string>
+    <string name="podcast_favorites_empty">No favorite podcasts yet.</string>
+    <string name="podcast_favorite">Add to favorites</string>
+    <string name="podcast_unfavorite">Remove from favorites</string>
+    <string name="podcast_listened">Already listened</string>
+    <string name="podcast_library_error">Podcast library could not be read or saved.</string>
+    <string name="podcast_latest_title">Latest from favorites</string>
+    <string name="podcast_latest_error">Some favorite podcasts could not be refreshed.</string>
+    <string name="podcast_latest_empty">No dated episodes available.</string>
+    <string name="podcast_latest_limited">Showing episodes from your 20 most recently added favorites.</string>
+</resources>

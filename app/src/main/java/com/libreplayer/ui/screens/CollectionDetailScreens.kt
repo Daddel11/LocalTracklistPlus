@@ -1,16 +1,24 @@
 package com.libreplayer.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,9 +26,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.libreplayer.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.libreplayer.app.LibrePlayerApplication
 import com.libreplayer.data.repository.AppSettings
 import com.libreplayer.data.repository.LibraryScreenState
 import com.libreplayer.data.repository.PlaylistSong
@@ -36,6 +49,10 @@ import com.libreplayer.ui.components.DividerItem
 import com.libreplayer.ui.components.EmptyState
 import com.libreplayer.ui.components.SectionHeader
 import com.libreplayer.ui.components.SongRow
+import com.libreplayer.media.playback.MixedQueueEntry
+import com.libreplayer.streaming.StreamingProvider
+import com.libreplayer.streaming.StreamingPlaylistRepository
+import com.libreplayer.streaming.asStreamingTrack
 import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,7 +86,7 @@ fun SearchScreen(
                     )
                 },
                 navigationIcon = {
-                    if (!isTopLevel) TextButton(onClick = onBack) { Text("Back") }
+                    if (!isTopLevel) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
             )
         },
@@ -237,8 +254,8 @@ private fun ArtistCollectionScreen(
                     }
                 },
                 navigationIcon = {
-                    TextButton(onClick = onBack) {
-                        Text("Back")
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
             )
@@ -306,7 +323,7 @@ private fun DetailSongsScreen(
                         )
                     }
                 },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
@@ -369,24 +386,60 @@ fun PlaylistDetailScreen(
     settings: AppSettings,
     onBack: () -> Unit,
     onPlaySongs: (List<Song>, Int) -> Unit,
+    onPlayMixedQueue: (List<MixedQueueEntry>, Int) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onRemoveSong: ((Long, String) -> Unit)? = null,
     onMoveSong: ((Long, Int, Int) -> Unit)? = null,
 ) {
     val collectedSongsState = playlistSongs?.collectAsStateWithLifecycle(initialValue = emptyList())
     val collectedSongs = collectedSongsState?.value.orEmpty()
-    val songs = if (playlistSongs != null) collectedSongs.map { it.song } else smartSongs
+    val context = LocalContext.current
+    val application = context.applicationContext as? LibrePlayerApplication
+    val streamingPlaylistRepository = remember(application, playlistId) {
+        if (playlistId >= 0 && application != null) StreamingPlaylistRepository(application.appContainer.database) else null
+    }
+    val playlistViewModel: PlaylistDetailViewModel? = if (playlistId >= 0 && application != null) {
+        val factory = remember(application) {
+            viewModelFactory {
+                initializer {
+                    PlaylistDetailViewModel()
+                }
+            }
+        }
+        viewModel(key = "playlist-detail-$playlistId", factory = factory)
+    } else null
+    val rawFlow = remember(playlistId, streamingPlaylistRepository) { streamingPlaylistRepository?.observeEntries(playlistId) }
+    val rawEntries = rawFlow?.collectAsStateWithLifecycle(initialValue = emptyList())?.value.orEmpty()
+    val streaming = rawEntries.mapNotNull { row ->
+        val track = row.streaming ?: return@mapNotNull null
+        runCatching { StreamingPlaylistEntry(row.entry.songId, row.entry.position, track.asStreamingTrack()) }.getOrNull()
+    }
+    val message = playlistViewModel?.message?.collectAsStateWithLifecycle()?.value
+    val localEntries = if (playlistSongs != null) collectedSongs else smartSongs.mapIndexed { index, song ->
+        PlaylistSong(playlistId, song.id, index, song)
+    }
+    val entries = mixedPlaylistEntries(localEntries, streaming)
+    val rawIds = rawEntries.map { it.entry.songId }
+    fun move(index: Int, direction: Int) {
+        val (from, to) = playlistMoveIndices(entries, rawIds, index, direction) ?: return
+        val repository = streamingPlaylistRepository ?: return
+        playlistViewModel?.move(playlistId, from, to, repository::moveEntry)
+    }
+    fun play(index: Int) {
+        if (playlistId < 0) onPlaySongs(entries.map { (it as PlaylistDetailEntry.Local).value.song }, index)
+        else onPlayMixedQueue(playlistQueue(entries), index)
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(playlistName) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
         val contentPadding = secondaryScreenContentPadding(scaffoldPadding = padding)
-        if (songs.isEmpty()) {
+        if (entries.isEmpty()) {
             EmptyState(
                 title = "No songs in this playlist",
                 message = if (playlistId >= 0L) "Add songs from the library to start using this playlist." else "This smart collection is empty right now.",
@@ -394,7 +447,14 @@ fun PlaylistDetailScreen(
             )
         } else {
             LazyColumn(contentPadding = contentPadding) {
-                itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
+                if (message != null) item { Text(message, color = MaterialTheme.colorScheme.error) }
+                itemsIndexed(entries, key = { _, entry -> when (entry) {
+                    is PlaylistDetailEntry.Local -> "local:${entry.value.songId}"
+                    is PlaylistDetailEntry.Stream -> "stream:${entry.value.entryId}"
+                } }) { index, entry ->
+                    when (entry) {
+                    is PlaylistDetailEntry.Local -> {
+                    val song = entry.value.song
                     SongRow(
                         title = displayTitle(song, settings),
                         subtitle = displaySubtitle(song),
@@ -404,18 +464,54 @@ fun PlaylistDetailScreen(
                         sourceRevisionEpochSeconds = song.dateModifiedEpochSeconds,
                         trailingContent = {
                             PlaylistSongOverflowMenu(
-                                editable = playlistId >= 0L && onRemoveSong != null && onMoveSong != null,
-                                canMoveUp = index > 0,
-                                canMoveDown = index < songs.lastIndex,
+                                editable = playlistId >= 0L && onRemoveSong != null && streamingPlaylistRepository != null,
+                                canMoveUp = playlistMoveIndices(entries, rawIds, index, -1) != null,
+                                canMoveDown = playlistMoveIndices(entries, rawIds, index, 1) != null,
                                 isFavorite = song.isFavorite,
                                 onToggleFavorite = { onToggleFavorite(song.id) },
-                                onMoveUp = { onMoveSong?.invoke(playlistId, index, index - 1) },
-                                onMoveDown = { onMoveSong?.invoke(playlistId, index, index + 1) },
+                                onMoveUp = { move(index, -1) },
+                                onMoveDown = { move(index, 1) },
                                 onRemove = { onRemoveSong?.invoke(playlistId, song.id) },
                             )
                         },
-                        onClick = { onPlaySongs(songs, index) },
+                        onClick = { play(index) },
                     )
+                    }
+                    is PlaylistDetailEntry.Stream -> {
+                        val track = entry.value.track
+                        var expanded by remember { mutableStateOf(false) }
+                        SongRow(
+                            title = track.title,
+                            subtitle = track.artist,
+                            supportingText = if (track.provider == StreamingProvider.YOUTUBE) "YouTube" else "SoundCloud",
+                            durationMs = track.durationMs ?: 0L,
+                            artworkUri = null,
+                            trailingContent = {
+                                Row {
+                                    Icon(Icons.Filled.Cloud, contentDescription = if (track.provider == StreamingProvider.YOUTUBE) "YouTube" else "SoundCloud")
+                                    androidx.compose.foundation.layout.Box {
+                                        IconButton(onClick = { expanded = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Playlist song actions") }
+                                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                            DropdownMenuItem(text = { Text("Move up") }, enabled = playlistMoveIndices(entries, rawIds, index, -1) != null, onClick = {
+                                                expanded = false
+                                                move(index, -1)
+                                            })
+                                            DropdownMenuItem(text = { Text("Move down") }, enabled = playlistMoveIndices(entries, rawIds, index, 1) != null, onClick = {
+                                                expanded = false
+                                                move(index, 1)
+                                            })
+                                            DropdownMenuItem(text = { Text("Remove from playlist") }, enabled = onRemoveSong != null, onClick = {
+                                                expanded = false
+                                                onRemoveSong?.invoke(playlistId, entry.value.entryId)
+                                            })
+                                        }
+                                    }
+                                }
+                            },
+                            onClick = { play(index) },
+                        )
+                    }
+                    }
                     DividerItem()
                 }
             }

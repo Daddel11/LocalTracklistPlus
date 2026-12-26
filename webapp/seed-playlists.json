@@ -1,0 +1,1111 @@
+{
+  "generated": "2026-12-10T21:18:00.258Z",
+  "source": "Playlist1.json",
+  "playlists": [
+    {
+      "name": "Hokus-Focus ",
+      "tracks": [
+        {
+          "videoId": "2xGvc2BMwDQ",
+          "title": "Der Zug Der Kraniche: Boten Der Veränderung",
+          "artist": "Dominik Eulberg",
+          "album": "Flora & Fauna",
+          "durationMs": 443000
+        },
+        {
+          "videoId": "Mnw4QtOEZh4",
+          "title": "New Day",
+          "artist": "Monkey Safari",
+          "album": "HI",
+          "durationMs": 498000
+        },
+        {
+          "videoId": "UXXpLzS6m7A",
+          "title": "Sie ist Schön",
+          "artist": "Jonas Mantey",
+          "album": "Oliver Koletzki presents Stil vor Talent 100",
+          "durationMs": 459000
+        },
+        {
+          "videoId": "imt0Ff2pNUU",
+          "title": "Flaschenpost",
+          "artist": "Kollektiv Turmstrasse",
+          "album": "Luechtoorn EP",
+          "durationMs": 565000
+        },
+        {
+          "videoId": "QWjjftuF6qs",
+          "title": "Morgana",
+          "artist": "Monika Kruse",
+          "album": "Changes of Perception",
+          "durationMs": 227000
+        }
+      ]
+    },
+    {
+      "name": "FlowLow",
+      "tracks": [
+        {
+          "videoId": "SVx30UFoG3I",
+          "title": "Look at U",
+          "artist": "Good Luck",
+          "album": "Look at U",
+          "durationMs": 216000
+        },
+        {
+          "videoId": "AnpP4ATYBFc",
+          "title": "Blue Everyday - Good Luck Remix",
+          "artist": "Kleinefrigo",
+          "album": "Blue Everyday (Good Luck Remix)",
+          "durationMs": 190000
+        }
+      ]
+    },
+    {
+      "name": "German_Hiphop_pop",
+      "tracks": [
+        {
+          "videoId": "EKvOUdmAn-g",
+          "title": "DEMONS",
+          "artist": "Basstard",
+          "album": "DEMONS",
+          "durationMs": 247000
+        },
+        {
+          "videoId": "YHbYAUs9JCo",
+          "title": "Vermissen (feat. Henning May)",
+          "artist": "Juju",
+          "album": "Bling Bling",
+          "durationMs": 187000
+        },
+        {
+          "videoId": "3I3j2g-xkbQ",
+          "title": "Ich müsste lügen",
+          "artist": "Juju",
+          "album": "Bling Bling",
+          "durationMs": 171000
+        },
+        {
+          "videoId": "dsU7AftuzXQ",
+          "title": "Bis zur Spree (feat. Juju)",
+          "artist": "Aylo",
+          "album": "Therapie",
+          "durationMs": 165000
+        },
+        {
+          "videoId": "mbrsAiSJjj8",
+          "title": "Wenn du mich siehst",
+          "artist": "RAF Camora",
+          "album": "Zukunft 1 & 2",
+          "durationMs": 194000
+        },
+        {
+          "videoId": "TqE6seI2AeQ",
+          "title": "Freisein (feat. Xavier Naidoo)",
+          "artist": "Juju",
+          "album": "Bling Bling",
+          "durationMs": 179000
+        },
+        {
+          "videoId": "mk19w2ypSbU",
+          "title": "Antar",
+          "artist": "XATAR",
+          "album": "Antar",
+          "durationMs": 140000
+        },
+        {
+          "videoId": "FwQilRs1y9c",
+          "title": "Pelikan Flieg",
+          "artist": "Cuban Link",
+          "album": "Pelikan Flieg",
+          "durationMs": 223000
+        }
+      ]
+    },
+    {
+      "name": "Murmi",
+      "tracks": [
+        {
+          "videoId": "r-w4fmpce0k",
+          "title": "Es tanzt ein Bi-Ba-Butzemann",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten Spiel- und Bewegungslieder",
+          "durationMs": 126000
+        },
+        {
+          "videoId": "9PhtxqKLvVc",
+          "title": "The Happy Song",
+          "artist": "Imogen Heap",
+          "album": "The Happy Song",
+          "durationMs": 158000
+        },
+        {
+          "videoId": "VgfBPDxFdm4",
+          "title": "Hallo, hallo, schön, dass du da bist",
+          "artist": "Simone Sommerland",
+          "album": "Kinderlieder - Die 30 besten",
+          "durationMs": 58000
+        },
+        {
+          "videoId": "gwA9GfYIYus",
+          "title": "Aramsamsam",
+          "artist": "Simone Sommerland",
+          "album": "Kinderlieder - Die 30 besten",
+          "durationMs": 90000
+        },
+        {
+          "videoId": "dNfLW2ZjiIE",
+          "title": "Tschu Tschu Wa",
+          "artist": "Hot Banditoz",
+          "album": "Summer Party Hits - 20 Years Hot Banditoz",
+          "durationMs": 174000
+        },
+        {
+          "videoId": "40pB5VfV3ks",
+          "title": "Hört ihr die Regenwürmer husten",
+          "artist": "Pop Kidz",
+          "album": "Kids Party - 25 beliebte Kinderlieder",
+          "durationMs": 125000
+        },
+        {
+          "videoId": "2yDrbEhp6Sg",
+          "title": "Theo (Der Bananenbrot-Song)",
+          "artist": "Rolf Zuckowski",
+          "album": "Rolfs fröhlicher Familientag",
+          "durationMs": 188000
+        },
+        {
+          "videoId": "JQDITBpR3ws",
+          "title": "Wenn du fröhlich bist",
+          "artist": "Simone Sommerland",
+          "album": "Kinderlieder - Die 30 besten",
+          "durationMs": 93000
+        },
+        {
+          "videoId": "lh-v70OJgRk",
+          "title": "Backe, backe Kuchen",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten traditionellen Kinderlieder",
+          "durationMs": 123000
+        },
+        {
+          "videoId": "vtvJk_LoiJw",
+          "title": "Alle meine Entchen",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten traditionellen Kinderlieder",
+          "durationMs": 103000
+        },
+        {
+          "videoId": "Funjf_xpnpc",
+          "title": "Bruder Jakob",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten traditionellen Kinderlieder",
+          "durationMs": 150000
+        },
+        {
+          "videoId": "jXxEuFjx43I",
+          "title": "Der Apfelbaum",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten Spiel- und Bewegungslieder",
+          "durationMs": 50000
+        },
+        {
+          "videoId": "isr0-Z5n8Bs",
+          "title": "La-Le-Lu",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten Schlaflieder für Kinder",
+          "durationMs": 177000
+        },
+        {
+          "videoId": "g7GAwYfdUx4",
+          "title": "Was müssen das für Bäume sein?",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten Spiel- und Bewegungslieder",
+          "durationMs": 155000
+        },
+        {
+          "videoId": "HVCWeYXdJBQ",
+          "title": "Wer hat die Kokosnuss geklaut? (Bekanntes Spaßlied Die Affen rasen durch den Wald)",
+          "artist": "Sternschnuppe",
+          "album": "Wer hat die Kokosnuss geklaut? Bekannte Kinderlieder und Lagerfeuer-Hits",
+          "durationMs": 204000
+        },
+        {
+          "videoId": "S2Ga53EjoSY",
+          "title": "Meine Oma fährt im Hühnerstall Motorrad",
+          "artist": "Simone Sommerland",
+          "album": "Kinderlieder - Die 30 besten",
+          "durationMs": 196000
+        },
+        {
+          "videoId": "TN6b_eh2I84",
+          "title": "Häschen in der Grube",
+          "artist": "Simone Sommerland",
+          "album": "Die 30 besten Spiel- und Bewegungslieder",
+          "durationMs": 81000
+        }
+      ]
+    },
+    {
+      "name": "Nur_Banger",
+      "tracks": [
+        {
+          "videoId": "okerBcG3poE",
+          "title": "Silent Waves - Radio Edit",
+          "artist": "Jonas Steur",
+          "album": "Castamara / Silent Waves",
+          "durationMs": 225000
+        },
+        {
+          "videoId": "CC5ca6Hsb2Q",
+          "title": "Children",
+          "artist": "Robert Miles",
+          "album": "Ibiza Anthems",
+          "durationMs": 453000
+        },
+        {
+          "videoId": "jW9I3qwYO0o",
+          "title": "Adagio for Strings",
+          "artist": "System F",
+          "album": "Adagio for Strings",
+          "durationMs": 213000
+        },
+        {
+          "videoId": "YPuGEJ5fiew",
+          "title": "Feel It",
+          "artist": "Amelie Lens",
+          "album": "Feel It",
+          "durationMs": 259000
+        },
+        {
+          "videoId": "GrZKAOeyYwc",
+          "title": "Ghost Kiss",
+          "artist": "Adam Beyer",
+          "album": "Ghost Kiss",
+          "durationMs": 234000
+        },
+        {
+          "videoId": "krxu7n_0ZwY",
+          "title": "Escape",
+          "artist": "Lilly Palmer",
+          "album": "New Generation",
+          "durationMs": 221000
+        },
+        {
+          "videoId": "KlAKgCLkiiA",
+          "title": "All You Got To Do",
+          "artist": "Lilly Palmer",
+          "album": "All You Got To Do",
+          "durationMs": 185000
+        },
+        {
+          "videoId": "kD2_OT5i-AQ",
+          "title": "Alle werden alt",
+          "artist": "Schrotthagen",
+          "album": "Alle werden alt",
+          "durationMs": 299000
+        },
+        {
+          "videoId": "ojSdwLWazsc",
+          "title": "The Deepest Truth",
+          "artist": "Alignment",
+          "album": "Mystical Energy EP",
+          "durationMs": 305000
+        },
+        {
+          "videoId": "9JOticxYDiw",
+          "title": "Brazilian Pulse",
+          "artist": "Alignment",
+          "album": "Mystical Energy EP",
+          "durationMs": 302000
+        },
+        {
+          "videoId": "ArRtLOldSF8",
+          "title": "Falling Up",
+          "artist": "Schrotthagen",
+          "album": "Schubkraft",
+          "durationMs": 254000
+        },
+        {
+          "videoId": "HU_Ud_KZgIM",
+          "title": "Orderly Chaos",
+          "artist": "Alignment",
+          "album": "Orderly Chaos",
+          "durationMs": 378000
+        },
+        {
+          "videoId": "2AJT9YckZAM",
+          "title": "Cosmic Ratio",
+          "artist": "Enrico Sangiuliano",
+          "album": "Biomorph",
+          "durationMs": 405000
+        },
+        {
+          "videoId": "oYaMa0hjB7k",
+          "title": "It's Another Dream - Mixed",
+          "artist": "EarthLife",
+          "album": "Siona Records: V Anniversary",
+          "durationMs": 302000
+        },
+        {
+          "videoId": "JnyaXjf8Q1Y",
+          "title": "Cercles - Mixed",
+          "artist": "Kadhem",
+          "album": "Siona IV Anniversary (Mykonos, Greece)",
+          "durationMs": 419000
+        },
+        {
+          "videoId": "X9F6F38BAMQ",
+          "title": "Ex Machina",
+          "artist": "A.D.H.S.",
+          "album": "Ex Machina",
+          "durationMs": 194000
+        },
+        {
+          "videoId": "-0lmGrB8b9E",
+          "title": "Traum",
+          "artist": "David Löhlein",
+          "album": "Traum",
+          "durationMs": 215000
+        },
+        {
+          "videoId": "iLBBRuVDOo4",
+          "title": "Astronomia",
+          "artist": "Vicetone",
+          "album": "Astronomia",
+          "durationMs": 199000
+        },
+        {
+          "videoId": "AJKDCpoChbY",
+          "title": "Would You Say Yes",
+          "artist": "Simon Ochmann",
+          "album": "Would You Say Yes",
+          "durationMs": 211000
+        },
+        {
+          "videoId": "t4Bhb17BVlk",
+          "title": "Geld ist nur Papier",
+          "artist": "Floerk",
+          "album": "Geld ist nur Papier",
+          "durationMs": 132000
+        },
+        {
+          "videoId": "dH8LRcEWLXg",
+          "title": "Sonne Im Kopf",
+          "artist": "MARA",
+          "album": "Sonne Im Kopf",
+          "durationMs": 228000
+        },
+        {
+          "videoId": "Ww8xnwwDrv0",
+          "title": "Falling For You",
+          "artist": "Amelie Lens",
+          "album": "Falling For You",
+          "durationMs": 236000
+        },
+        {
+          "videoId": "S8KQi_f3C44",
+          "title": "In Der Nacht",
+          "artist": "David Löhlein",
+          "album": "In Der Nacht",
+          "durationMs": 250000
+        },
+        {
+          "videoId": "KSR6DcpQcyE",
+          "title": "Astral Projection",
+          "artist": "Enrico Sangiuliano",
+          "album": "Astral Projection",
+          "durationMs": 485000
+        },
+        {
+          "videoId": "kv22s6Hoc3c",
+          "title": "Hold Tight",
+          "artist": "Noimage",
+          "album": "Summer 98",
+          "durationMs": 238000
+        },
+        {
+          "videoId": "Jtl4DoygWuQ",
+          "title": "Salme",
+          "artist": "Anna Reusch",
+          "album": "Salme",
+          "durationMs": 266000
+        },
+        {
+          "videoId": "8KRJ6dOVxGY",
+          "title": "Meander",
+          "artist": "Luzkan",
+          "album": "Meander",
+          "durationMs": 206000
+        },
+        {
+          "videoId": "I1w2xj1sVH4",
+          "title": "bailando - nk & david löhlein version",
+          "artist": "Nina Kraviz",
+          "album": "Bailando",
+          "durationMs": 342000
+        },
+        {
+          "videoId": "s0vfbTC8YvQ",
+          "title": "No Hay Mañana - Club Mix",
+          "artist": "COCO-PALOMA",
+          "album": "No Hay Mañana",
+          "durationMs": 424000
+        },
+        {
+          "videoId": "QdmZ1zea5BA",
+          "title": "Perfect Day",
+          "artist": "Calcifer",
+          "album": "Perfect Day",
+          "durationMs": 311000
+        },
+        {
+          "videoId": "b6MZjaH1k34",
+          "title": "Feel It In Your Soul (Run It Up)",
+          "artist": "Feta Felice",
+          "album": "Feel It In Your Soul (Run It Up)",
+          "durationMs": 311000
+        },
+        {
+          "videoId": "mC8RjZGizLs",
+          "title": "Dünne Linien (Fein und Grau)",
+          "artist": "Butschi",
+          "album": "Dünne Linien (Fein und Grau)",
+          "durationMs": 258000
+        },
+        {
+          "videoId": "0KqVpTi7O74",
+          "title": "Atme Ein (Atme Rauch Aus)",
+          "artist": "Butschi",
+          "album": "Atme Ein (Atme Rauch Aus)",
+          "durationMs": 155000
+        },
+        {
+          "videoId": "OfD_teznVVw",
+          "title": "one of these days - dyfmh flip",
+          "artist": "Butschi",
+          "album": "0VERFLO.W",
+          "durationMs": 195000
+        },
+        {
+          "videoId": "cqqKx_6B5EA",
+          "title": "Pressure",
+          "artist": "Bad Boombox",
+          "album": "Pressure",
+          "durationMs": 240000
+        },
+        {
+          "videoId": "5l4xwFwybAk",
+          "title": "Never Look Back",
+          "artist": "snoritz",
+          "album": "Never Look Back",
+          "durationMs": 298000
+        },
+        {
+          "videoId": "33swgn6-2pg",
+          "title": "Serotonin",
+          "artist": "Jath",
+          "album": "Serotonin",
+          "durationMs": 224000
+        },
+        {
+          "videoId": "n03zKLgF_6c",
+          "title": "Ecstasy",
+          "artist": "DJ Traytex",
+          "album": "Ecstasy",
+          "durationMs": 208000
+        },
+        {
+          "videoId": "O43-O2GGTOU",
+          "title": "Vantage Point",
+          "artist": "Initia",
+          "album": "Vantage Point / Spectre",
+          "durationMs": 285000
+        },
+        {
+          "videoId": "4cjRGdZqzq0",
+          "title": "I'm Better Off Alone",
+          "artist": "DJ Traytex",
+          "album": "Scars",
+          "durationMs": 296000
+        },
+        {
+          "videoId": "r72IV1VWG8w",
+          "title": "ibiza2024",
+          "artist": "t e s t p r e s s",
+          "album": "ibiza2024",
+          "durationMs": 192000
+        },
+        {
+          "videoId": "V2k944GE9Ec",
+          "title": "Lose Control",
+          "artist": "STRATAH",
+          "album": "Lose Control",
+          "durationMs": 362000
+        },
+        {
+          "videoId": "HXu1A_4isUQ",
+          "title": "Miracles",
+          "artist": "DATSKO",
+          "album": "Miracles",
+          "durationMs": 319000
+        },
+        {
+          "videoId": "rnaSkevVJfE",
+          "title": "Everything With You",
+          "artist": "Afem Syko",
+          "album": "Everything With You",
+          "durationMs": 186000
+        },
+        {
+          "videoId": "DzD4VGDaOZY",
+          "title": "Cherry Blossom",
+          "artist": "Marcel Woods",
+          "album": "Cherry Blossom / Beautiful Mind",
+          "durationMs": 485000
+        },
+        {
+          "videoId": "N1UI_0DWgqs",
+          "title": "Hell's River",
+          "artist": "Abr.",
+          "album": "Hell's River",
+          "durationMs": 261000
+        },
+        {
+          "videoId": "Alj-oBHgwGk",
+          "title": "MOAA",
+          "artist": "Pegassi",
+          "album": "MOAA",
+          "durationMs": 234000
+        },
+        {
+          "videoId": "bAWhiKezC8s",
+          "title": "Heartbeat Destiny",
+          "artist": "Mika Heggemann",
+          "album": "Heartbeat Destiny",
+          "durationMs": 180000
+        },
+        {
+          "videoId": "jWZfkHlAh98",
+          "title": "Love Me Now",
+          "artist": "snoritz",
+          "album": "Love Me Now VIP Edit",
+          "durationMs": 220000
+        },
+        {
+          "videoId": "Z6zx0t2hFgc",
+          "title": "Esperate",
+          "artist": "David Löhlein",
+          "album": "Esperate",
+          "durationMs": 200000
+        },
+        {
+          "videoId": "kVEK5XtuXFQ",
+          "title": "El Baile",
+          "artist": "David Löhlein",
+          "album": "El Baile",
+          "durationMs": 273000
+        },
+        {
+          "videoId": "4dApkB4rRzA",
+          "title": "Wegen Dir",
+          "artist": "Kalte Liebe",
+          "album": "Wegen Dir",
+          "durationMs": 200000
+        }
+      ]
+    },
+    {
+      "name": "Calm_Metal",
+      "tracks": [
+        {
+          "videoId": "5T6vdak5Qoo",
+          "title": "Circle",
+          "artist": "Slipknot",
+          "album": "Vol. 3: The Subliminal Verses",
+          "durationMs": 264000
+        },
+        {
+          "videoId": "ds1xo-Hfq68",
+          "title": "Prelude 3.0",
+          "artist": "Slipknot",
+          "album": "Vol. 3: The Subliminal Verses",
+          "durationMs": 238000
+        },
+        {
+          "videoId": "xKcbYUwmmlE",
+          "title": "Vermilion",
+          "artist": "Slipknot",
+          "album": "Vol. 3: The Subliminal Verses",
+          "durationMs": 257000
+        },
+        {
+          "videoId": "LvetJ9U_tVY",
+          "title": "Vermilion, Pt. 2",
+          "artist": "Slipknot",
+          "album": "Vol. 3: The Subliminal Verses",
+          "durationMs": 233000
+        },
+        {
+          "videoId": "jDGUvMBQg1c",
+          "title": "The Virus of Life",
+          "artist": "Slipknot",
+          "album": "Vol. 3: The Subliminal Verses",
+          "durationMs": 327000
+        },
+        {
+          "videoId": "NSjUb-aRloY",
+          "title": "Danger - Keep Away",
+          "artist": "Slipknot",
+          "album": "Vol. 3: The Subliminal Verses",
+          "durationMs": 195000
+        },
+        {
+          "videoId": "S9PF09URHdQ",
+          "title": "Iowa",
+          "artist": "Slipknot",
+          "album": "Iowa",
+          "durationMs": 906000
+        }
+      ]
+    },
+    {
+      "name": "Cruisn",
+      "tracks": [
+        {
+          "videoId": "0FdO3goZDFc",
+          "title": "Don't Like",
+          "artist": "RIN",
+          "album": "Genesis EP",
+          "durationMs": 207000
+        },
+        {
+          "videoId": "NQXXor_yGnI",
+          "title": "Keine Liebe",
+          "artist": "RIN",
+          "album": "Keine Liebe",
+          "durationMs": 209000
+        },
+        {
+          "videoId": "oxK1o6nnLZc",
+          "title": "Ferrari",
+          "artist": "Yung Hurn",
+          "album": "In Memory of Yung Hurn - Classic Compilation",
+          "durationMs": 217000
+        },
+        {
+          "videoId": "TSkVVVBS9k8",
+          "title": "Was du Liebe nennst",
+          "artist": "Bausa",
+          "album": "Powerbausa",
+          "durationMs": 237000
+        },
+        {
+          "videoId": "9_BvGdWbYoM",
+          "title": "2002",
+          "artist": "Sido",
+          "album": "Ich & keine Maske",
+          "durationMs": 238000
+        },
+        {
+          "videoId": "8cyNGw4SaoI",
+          "title": "Schwarz",
+          "artist": "Goldroger",
+          "album": "Diskman Antishock lll",
+          "durationMs": 209000
+        },
+        {
+          "videoId": "gMrH_UdPrY8",
+          "title": "Bianco",
+          "artist": "Yung Hurn",
+          "album": "In Memory of Yung Hurn - Classic Compilation",
+          "durationMs": 236000
+        },
+        {
+          "videoId": "psVlUIfi-ZU",
+          "title": "Speedball Drive",
+          "artist": "Goldroger",
+          "album": "Diskman Antishock",
+          "durationMs": 176000
+        },
+        {
+          "videoId": "cPqK_zkTXIk",
+          "title": "Eisblock",
+          "artist": "Yung Hurn",
+          "album": "1220",
+          "durationMs": 183000
+        },
+        {
+          "videoId": "O7VOc9_tb1U",
+          "title": "Blackout",
+          "artist": "RIN",
+          "album": "EROS (2018)",
+          "durationMs": 273000
+        },
+        {
+          "videoId": "c4xvNpAlsws",
+          "title": "Knöcheltief",
+          "artist": "Trettmann",
+          "album": "#DIY",
+          "durationMs": 208000
+        },
+        {
+          "videoId": "62oQFsro0x8",
+          "title": "10419",
+          "artist": "CRO",
+          "album": "10419",
+          "durationMs": 199000
+        },
+        {
+          "videoId": "R8x_A-Hoq0w",
+          "title": "Fast Forward (feat. Marteria)",
+          "artist": "Trettmann",
+          "album": "#DIY",
+          "durationMs": 193000
+        },
+        {
+          "videoId": "Xac6Q7hcZkQ",
+          "title": "Monica Bellucci",
+          "artist": "RIN",
+          "album": "EROS (2018)",
+          "durationMs": 228000
+        },
+        {
+          "videoId": "5kexFrOyUVQ",
+          "title": "Nur mit den Echten",
+          "artist": "Gzuz",
+          "album": "Wolke 7",
+          "durationMs": 196000
+        },
+        {
+          "videoId": "ZytC6_-LXeI",
+          "title": "Curtis",
+          "artist": "RIN",
+          "album": "Genesis EP",
+          "durationMs": 196000
+        },
+        {
+          "videoId": "ZdRQPWK2300",
+          "title": "1994",
+          "artist": "RIN",
+          "album": "1994",
+          "durationMs": 129000
+        },
+        {
+          "videoId": "ri6ntUugjO0",
+          "title": "Whip",
+          "artist": "Trettmann",
+          "album": "Whip",
+          "durationMs": 155000
+        },
+        {
+          "videoId": "hW3VwG9K6Ds",
+          "title": "Commitment Issues",
+          "artist": "RIN",
+          "album": "Boys Do Cry",
+          "durationMs": 112000
+        },
+        {
+          "videoId": "9a2IohJxu_k",
+          "title": "Kalte Welt (feat. Henning May)",
+          "artist": "Trettmann",
+          "album": "Insomnia",
+          "durationMs": 143000
+        },
+        {
+          "videoId": "_xxamZNeZ5s",
+          "title": "Stefan Richter",
+          "artist": "Trettmann",
+          "album": "Insomnia",
+          "durationMs": 191000
+        },
+        {
+          "videoId": "7LnBvuzjpr4",
+          "title": "Energy",
+          "artist": "Drake",
+          "album": "If You're Reading This It's Too Late",
+          "durationMs": 178000
+        }
+      ]
+    },
+    {
+      "name": "G_HipHop_Classics",
+      "tracks": [
+        {
+          "videoId": "ZpB8URcuA38",
+          "title": "Masafaka",
+          "artist": "Sido",
+          "album": "Das goldene Album",
+          "durationMs": 264000
+        },
+        {
+          "videoId": "Bwl2fB6wvEA",
+          "title": "Sommernacht in Offenbach",
+          "artist": "Haftbefehl",
+          "album": "Azzlack Stereotyp",
+          "durationMs": 208000
+        },
+        {
+          "videoId": "9_BvGdWbYoM",
+          "title": "2002",
+          "artist": "Sido",
+          "album": "Ich & keine Maske",
+          "durationMs": 238000
+        },
+        {
+          "videoId": "tB7A1zJm4BQ",
+          "title": "Nie ein Rapper",
+          "artist": "Bushido",
+          "album": "Carlo Cokxxx Nutten II",
+          "durationMs": 247000
+        },
+        {
+          "videoId": "Rh3qIL0R3pE",
+          "title": "Träume im Dunkeln",
+          "artist": "Bushido",
+          "album": "Carlo Cokxxx Nutten II",
+          "durationMs": 191000
+        },
+        {
+          "videoId": "WDnpLdMDflk",
+          "title": "Gheddo",
+          "artist": "Eko Fresh",
+          "album": "Gheddo",
+          "durationMs": 293000
+        },
+        {
+          "videoId": "6CPimkj-LjY",
+          "title": "Unter der Sonne",
+          "artist": "Chakuza",
+          "album": "Unter der Sonne",
+          "durationMs": 204000
+        },
+        {
+          "videoId": "zEbnJ9uG9dk",
+          "title": "Eure Kinder",
+          "artist": "Chakuza",
+          "album": "City Cobra",
+          "durationMs": 220000
+        },
+        {
+          "videoId": "Pp0yxAkclGY",
+          "title": "Sonnenbank Flavour",
+          "artist": "Bushido",
+          "album": "Von der Skyline zum Bordstein zurück",
+          "durationMs": 225000
+        },
+        {
+          "videoId": "FwQilRs1y9c",
+          "title": "Pelikan Flieg",
+          "artist": "Eko Fresh",
+          "album": "Eksodus",
+          "durationMs": 223000
+        },
+        {
+          "videoId": "G4XQGxw7cm4",
+          "title": "Fatales Trio",
+          "artist": "Eko Fresh",
+          "album": "Ek to the Roots",
+          "durationMs": 207000
+        }
+      ]
+    },
+    {
+      "name": "Fridaya_con_playa",
+      "tracks": [
+        {
+          "videoId": "sBzrzS1Ag_g",
+          "title": "The Less I Know The Better",
+          "artist": "Tame Impala",
+          "album": "Currents",
+          "durationMs": 343000
+        },
+        {
+          "videoId": "rVeMiVU77wo",
+          "title": "Breezeblocks",
+          "artist": "alt-J",
+          "album": "An Awesome Wave",
+          "durationMs": 227000
+        },
+        {
+          "videoId": "lDcvzHhQh38",
+          "title": "Morning Sex",
+          "artist": "Ralph Castelli",
+          "album": "Morning Sex",
+          "durationMs": 176000
+        },
+        {
+          "videoId": "Pib8eYDSFEI",
+          "title": "Crystalised",
+          "artist": "The xx",
+          "album": "xx",
+          "durationMs": 202000
+        },
+        {
+          "videoId": "f_8nQFh03wc",
+          "title": "Corinne",
+          "artist": "Metronomy",
+          "album": "The English Riviera",
+          "durationMs": 197000
+        },
+        {
+          "videoId": "npvNPORFXpc",
+          "title": "Fitzpleasure",
+          "artist": "alt-J",
+          "album": "An Awesome Wave",
+          "durationMs": 222000
+        }
+      ]
+    },
+    {
+      "name": "Keep Deep",
+      "tracks": [
+        {
+          "videoId": "EgBJmlPo8Xw",
+          "title": "everything i wanted",
+          "artist": "Billie Eilish",
+          "album": "everything i wanted",
+          "durationMs": 288000
+        },
+        {
+          "videoId": "2jd2Vl5k1VY",
+          "title": "I Want to Be Alone (Dialogue) - 2001 Remaster",
+          "artist": "Jackson C. Frank",
+          "album": "Jackson C. Frank",
+          "durationMs": 199000
+        },
+        {
+          "videoId": "WIq9PEWa7tQ",
+          "title": "About Today",
+          "artist": "The National",
+          "album": "Cherry Tree",
+          "durationMs": 344000
+        }
+      ]
+    },
+    {
+      "name": "Piano_Meisterstücke",
+      "tracks": [
+        {
+          "videoId": "Rh7izP8B4Gc",
+          "title": "Anakin's Suffering",
+          "artist": "AtinPiano",
+          "album": "Imperial March Piano Variations",
+          "durationMs": 173000
+        },
+        {
+          "videoId": "4y33h81phKU",
+          "title": "Interstellar Main Theme - Piano Version",
+          "artist": "Patrik Pietschmann",
+          "album": "Interstellar Main Theme",
+          "durationMs": 287000
+        },
+        {
+          "videoId": "QJHPlKPOc78",
+          "title": "Light of the Seven",
+          "artist": "Ramin Djawadi",
+          "album": "Game of Thrones (Music from the HBO® Series - Season 6)",
+          "durationMs": 591000
+        },
+        {
+          "videoId": "xeOFYaKUtjg",
+          "title": "Zeit",
+          "artist": "PianoX",
+          "album": "Zeit",
+          "durationMs": 336000
+        },
+        {
+          "videoId": "UzuMWHtFYks",
+          "title": "Adieu (Piano Version)",
+          "artist": "PianoX",
+          "album": "Adieu (Piano Version)",
+          "durationMs": 318000
+        },
+        {
+          "videoId": "XxthmuqWF1Q",
+          "title": "Where Is My Mind (Piano Version)",
+          "artist": "PianoX",
+          "album": "Where Is My Mind (Piano Version)",
+          "durationMs": 158000
+        },
+        {
+          "videoId": "StZcUAPRRac",
+          "title": "Sonne",
+          "artist": "Rammstein",
+          "album": "XXI - Klavier",
+          "durationMs": 253000
+        },
+        {
+          "videoId": "Dv6Th7kJ64Q",
+          "title": "Mein Herz brennt - Piano Version",
+          "artist": "Rammstein",
+          "album": "Raritäten (1994 - 2012)",
+          "durationMs": 285000
+        },
+        {
+          "videoId": "srN1GsnBui8",
+          "title": "Seemann",
+          "artist": "Rammstein",
+          "album": "XXI - Klavier",
+          "durationMs": 259000
+        },
+        {
+          "videoId": "PiJuKcLFpUk",
+          "title": "Deutschland",
+          "artist": "Gamazda",
+          "album": "Deutschland",
+          "durationMs": 216000
+        },
+        {
+          "videoId": "cglR697-Jh8",
+          "title": "One",
+          "artist": "Gamazda",
+          "album": "One",
+          "durationMs": 421000
+        },
+        {
+          "videoId": "B9kdvA4rYfk",
+          "title": "Aerials",
+          "artist": "Gamazda",
+          "album": "Aerials",
+          "durationMs": 276000
+        },
+        {
+          "videoId": "ASvjv2kdamo",
+          "title": "Lonely Day",
+          "artist": "Gamazda",
+          "album": "Lonely Day",
+          "durationMs": 175000
+        },
+        {
+          "videoId": "lAD-DGwCDnU",
+          "title": "Boulevard of Broken Dreams",
+          "artist": "Paul Rahme",
+          "album": "Thaumatrope",
+          "durationMs": 286000
+        },
+        {
+          "videoId": "b8HVQtIoBYU",
+          "title": "Time (From \"Inception\") [Remake] - Piano Version",
+          "artist": "Patrik Pietschmann",
+          "album": "Time (From \"Inception\") [Remake]",
+          "durationMs": 264000
+        },
+        {
+          "videoId": "JGWyz7UWC0E",
+          "title": "Vermilion, Pt. 2 - Piano Version",
+          "artist": "Nathan Jordison",
+          "album": "Replays by Miss Key, #1",
+          "durationMs": 229000
+        },
+        {
+          "videoId": "MQ_oZYHySKk",
+          "title": "Anakin's Betrayal",
+          "artist": "AtinPiano",
+          "album": "Anakin's Betrayal",
+          "durationMs": 229000
+        }
+      ]
+    }
+  ]
+}

@@ -42,9 +42,10 @@ data class PlaylistSongWithSong(
 interface PlaylistDao : PlaylistQueries {
     @Query(
         """
-        SELECT playlists.*, COUNT(songs.id) AS songCount FROM playlists
+        SELECT playlists.*, COUNT(COALESCE(songs.id, streaming_tracks.id)) AS songCount FROM playlists
         LEFT JOIN playlist_songs ON playlist_songs.playlistId = playlists.id
         LEFT JOIN songs ON songs.id = playlist_songs.songId AND songs.id NOT IN (SELECT songId FROM legacy_song_protection)
+        LEFT JOIN streaming_tracks ON streaming_tracks.id = playlist_songs.songId
         GROUP BY playlists.id
         ORDER BY playlists.updatedAtEpochMillis DESC, playlists.name ASC, playlists.id ASC
         """,

@@ -2,6 +2,7 @@ package com.libreplayer.ui.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,9 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
@@ -20,6 +22,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +34,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -58,6 +67,10 @@ fun RadioScreen(
     onTogglePlayPause: () -> Unit,
     onSomaFmRetry: () -> Unit = {},
 ) {
+    LaunchedEffect(state.filters.countryCode, state.filters.language) {
+        if (state.filters.countryCode.isNotBlank()) onCountryChange("")
+        if (state.filters.language.isNotBlank()) onLanguageChange("")
+    }
     Surface(color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -99,8 +112,8 @@ fun RadioScreen(
                 )
             }
             item {
-                RadioFilterRow(
-                    R.string.radio_genre, state.filters.genre,
+                RadioGenreFilter(
+                    state.filters.genre,
                     listOf(
                         "" to R.string.radio_all,
                         "jazz" to R.string.radio_jazz,
@@ -109,21 +122,6 @@ fun RadioScreen(
                         "classical" to R.string.radio_classical,
                         "ambient" to R.string.radio_ambient,
                         "electronic" to R.string.radio_electronic,
-                    ), onGenreChange,
-                )
-                RadioFilterRow(
-                    R.string.radio_country, state.filters.countryCode,
-                    listOf(
-                        "" to R.string.radio_all,
-                        "DE" to R.string.radio_germany,
-                        "AT" to R.string.radio_austria,
-                        "GB" to R.string.radio_uk,
-                        "US" to R.string.radio_usa,
-                    ), onCountryChange,
-                )
-                RadioFilterRow(
-                    R.string.radio_electronic_subgenres, state.filters.genre,
-                    listOf(
                         "minimal" to R.string.radio_genre_minimal,
                         "minimal techno" to R.string.radio_genre_minimal_techno,
                         "trance" to R.string.radio_genre_trance,
@@ -140,22 +138,6 @@ fun RadioScreen(
                         "drum and bass" to R.string.radio_genre_drum_bass,
                     ), onGenreChange,
                 )
-                RadioFilterRow(
-                    R.string.radio_language, state.filters.language,
-                    listOf(
-                        "" to R.string.radio_all,
-                        "german" to R.string.radio_german,
-                        "english" to R.string.radio_english,
-                    ), onLanguageChange,
-                )
-                if (state.hasFilters) {
-                    TextButton(onClick = {
-                        onQueryChange("")
-                        onGenreChange("")
-                        onCountryChange("")
-                        onLanguageChange("")
-                    }) { Text(stringResource(R.string.radio_reset_filters)) }
-                }
             }
             item {
                 Text(
@@ -265,20 +247,39 @@ fun RadioScreen(
 }
 
 @Composable
-private fun RadioFilterRow(
-    @StringRes label: Int,
+private fun RadioGenreFilter(
     selected: String,
     options: List<Pair<String, Int>>,
     onSelect: (String) -> Unit,
 ) {
-    Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(options, key = { it.first }) { (value, title) ->
+    var expanded by remember { mutableStateOf(false) }
+    val selectedLabel = options.find { it.first == selected }?.second
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box {
             FilterChip(
-                selected = selected == value,
-                onClick = { onSelect(value) },
-                label = { Text(stringResource(title)) },
+                selected = selected.isNotBlank(),
+                onClick = { expanded = true },
+                label = {
+                    Text(stringResource(R.string.radio_genre_filter, selectedLabel?.let { stringResource(it) } ?: selected))
+                },
+                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
             )
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (value, title) ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(title)) },
+                        onClick = {
+                            onSelect(value)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+        if (selected.isNotBlank()) {
+            IconButton(onClick = { onSelect("") }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.radio_clear_genre))
+            }
         }
     }
 }

@@ -172,7 +172,10 @@ data class PlaybackUiState(
     val playWhenReady: Boolean = false,
     val errorMessage: String? = null,
     val currentRadio: com.libreplayer.data.radio.RadioStation? = null,
+    val currentPodcast: com.libreplayer.data.podcast.PodcastEpisode? = null,
+    val currentStream: com.libreplayer.streaming.StreamingTrack? = null,
+    val isMixedQueue: Boolean = false,
 ) {
-    val hasCurrentMedia: Boolean get() = currentSong != null || currentRadio != null
+    val hasCurrentMedia: Boolean get() = currentSong != null || currentRadio != null || currentPodcast != null || currentStream != null
     val isRadio: Boolean get() = currentRadio != null
 }

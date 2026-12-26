@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.libreplayer.data.database.AppDatabase
 import com.libreplayer.data.database.MIGRATION_1_2
 import com.libreplayer.data.database.MIGRATION_2_3
+import com.libreplayer.data.database.MIGRATION_3_4
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -21,6 +22,7 @@ class CatalogMigrationInstrumentedTest {
 
     @Test fun versionTwoPreservesEveryLegacyRowAndProvenance() = migrate(2)
     @Test fun versionOneChainsBothMigrationsWithoutChangingReferences() = migrate(1)
+    @Test fun versionThreePreservesAllOfflineAndPlaylistRows() = migrate(3)
 
     private fun migrate(version: Int) = runBlocking {
         val name = "catalog-migration-${UUID.randomUUID()}.db"
@@ -51,7 +53,7 @@ class CatalogMigrationInstrumentedTest {
             sqlite.execSQL("INSERT INTO playlist_songs VALUES (17, 'media:42', 7, 12)")
             sqlite.execSQL("INSERT INTO playlist_songs VALUES (17, 'missing:retained', 9, 13)")
             sqlite.execSQL("INSERT INTO recently_played VALUES ('media:42', 14)")
-            if (version == 2) {
+            if (version >= 2) {
                 sqlite.execSQL("INSERT INTO library_sources VALUES ('source', 'MEDIA_STORE', 'media', 'external_primary', 3, 'version', 90, 100)")
                 sqlite.execSQL("INSERT INTO song_sources VALUES ('source', 3, '42', 'media:42', 'content://media/external_primary/audio/media/42', 'physical-key', 1)")
                 sqlite.execSQL("INSERT INTO legacy_song_protection VALUES ('missing:retained', 'unscoped')")
@@ -60,9 +62,9 @@ class CatalogMigrationInstrumentedTest {
             snapshot(tables) { sqlite.rawQuery(it, null) }
         }
         val database = Room.databaseBuilder(context, AppDatabase::class.java, name)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
         try {
-            assertEquals(3, database.openHelper.writableDatabase.version)
+            assertEquals(4, database.openHelper.writableDatabase.version)
             assertEquals(before, snapshot(tables) { database.openHelper.writableDatabase.query(it) })
             assertTrue(database.catalogDao().entries().isEmpty())
             assertTrue(database.catalogDao().downloads().isEmpty())

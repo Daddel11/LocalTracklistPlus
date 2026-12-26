@@ -6,6 +6,10 @@ import androidx.room.withTransaction
 import com.libreplayer.data.database.AppDatabase
 import com.libreplayer.data.database.MIGRATION_1_2
 import com.libreplayer.data.database.MIGRATION_2_3
+import com.libreplayer.data.database.MIGRATION_3_4
+import com.libreplayer.streaming.NewPipeStreamingRepository
+import com.libreplayer.streaming.SpotifyPlaylistImporter
+import com.libreplayer.streaming.StreamingPlaylistRepository
 import com.libreplayer.data.catalog.CatalogSearchRepository
 import com.libreplayer.data.download.OfflineRepository
 import com.libreplayer.data.repository.DefaultLibraryRepository
@@ -29,7 +33,7 @@ class AppContainer(context: Context) {
 
     val database: AppDatabase by lazy {
         Room.databaseBuilder(appContext, AppDatabase::class.java, "libreplayer.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
     }
 
@@ -42,6 +46,10 @@ class AppContainer(context: Context) {
     val radioRepository: RadioRepository by lazy { RadioRepository(appContext) }
     val catalogRepository: CatalogSearchRepository by lazy { CatalogSearchRepository() }
     val offlineRepository: OfflineRepository by lazy { OfflineRepository(appContext, database, catalogRepository) }
+    val streamingPlaylistRepository: StreamingPlaylistRepository by lazy { StreamingPlaylistRepository(database) }
+    val spotifyImporter: SpotifyPlaylistImporter by lazy {
+        SpotifyPlaylistImporter(appContext.contentResolver, playlistRepository, streamingPlaylistRepository, NewPipeStreamingRepository())
+    }
     val playbackSnapshotStore: PlaybackSnapshotStore by lazy { PlaybackSnapshotStore(appContext) }
 
     val libraryRepository: LibraryRepository by lazy {

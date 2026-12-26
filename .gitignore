@@ -63,3 +63,10 @@ __pycache__/
 /tools/performance-reference/worktrees/
 /tools/performance-reference/results/
 /performance-results/
+
+# NewPipe webapp sidecar build output
+webapp/sidecar/lib/
+webapp/sidecar/classes/
+
+# Personal Spotify export
+my_spotify_data*

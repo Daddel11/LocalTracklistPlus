@@ -263,7 +263,9 @@ fun MiniPlayer(
 ) {
     val currentSong = state.currentSong
     val radio = state.currentRadio
-    if (radio == null && currentSong == null) return
+    val podcast = state.currentPodcast
+    val stream = state.currentStream
+    if (radio == null && currentSong == null && podcast == null && stream == null) return
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -290,6 +292,12 @@ fun MiniPlayer(
                         Icon(Icons.Filled.Radio, contentDescription = null)
                     }
                 }
+            } else if (podcast != null) {
+                ArtworkThumbnail(artworkUri = null, fallbackText = podcast.title,
+                    variant = ArtworkVariant.MINI, modifier = Modifier.size(48.dp))
+            } else if (stream != null) {
+                ArtworkThumbnail(artworkUri = null, fallbackText = stream.title,
+                    variant = ArtworkVariant.MINI, modifier = Modifier.size(48.dp))
             } else if (currentSong != null) {
                 ArtworkThumbnail(
                     artworkUri = currentSong.artworkUri,
@@ -303,7 +311,7 @@ fun MiniPlayer(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = radio?.name ?: currentSong!!.resolvedTitle,
+                    text = radio?.name ?: podcast?.title ?: stream?.title ?: currentSong!!.resolvedTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,
@@ -328,7 +336,7 @@ fun MiniPlayer(
                             },
                         )
                     } else {
-                        currentSong!!.resolvedArtist
+                        podcast?.podcastTitle ?: stream?.artist ?: currentSong!!.resolvedArtist
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -348,7 +356,7 @@ fun MiniPlayer(
                     } else if (state.primaryControlShowsPause) "Pause" else "Play",
                 )
             }
-            if (radio == null) {
+            if (radio == null && podcast == null && stream == null) {
                 IconButton(onClick = onSkipNext) {
                     Icon(
                         imageVector = Icons.Filled.SkipNext,

@@ -17,11 +17,13 @@
     <string name="radio_genre_deep_house">Deep House</string>
     <string name="radio_genre_tech_house">Tech House</string>
     <string name="radio_genre_drum_bass">Drum &amp; Bass</string>
-    <string name="radio_privacy">Erst beim Nutzen von Radio werden Suchbegriffe und Filter an Radio Browser gesendet. Beim Abspielen verbindet sich die App mit dem Sender. Deine lokale Musik bleibt lokal.</string>
+    <string name="radio_privacy">Suche und Genre gehen an Radio Browser. Beim Abspielen verbindet sich die App mit dem Sender. Lokale Musik bleibt lokal.</string>
     <string name="radio_discover">Entdecken</string>
     <string name="radio_favorites">Favoriten</string>
     <string name="radio_search">Sendername suchen</string>
     <string name="radio_genre">Genre</string>
+    <string name="radio_genre_filter">Genre: %1$s</string>
+    <string name="radio_clear_genre">Genre-Filter entfernen</string>
     <string name="radio_country">Land</string>
     <string name="radio_language">Sprache</string>
     <string name="radio_all">Alle</string>
@@ -40,7 +42,7 @@
     <string name="radio_reset_filters">Filter zurücksetzen</string>
     <string name="radio_top_stations">Top-Sender</string>
     <string name="radio_saved_stations">Gespeicherte Sender</string>
-    <string name="radio_result_limit">Bis zu 30 beliebte Sender passend zu deinen Filtern, kein vollständiger Katalog.</string>
+    <string name="radio_result_limit">Bis zu 30 passende Sender.</string>
     <string name="radio_favorites_offline">Favoriten sind auch offline sichtbar. Zum Abspielen brauchst du Internet.</string>
     <string name="radio_loading">Sender werden geladen…</string>
     <string name="radio_search_error">Sender konnten nicht geladen werden. Prüfe deine Internetverbindung. Gespeicherte Favoriten bleiben verfügbar.</string>
@@ -50,7 +52,7 @@
     <string name="radio_stream_error">Der Radio-Stream wurde unterbrochen oder kann nicht abgespielt werden. Prüfe deine Verbindung und starte den Sender erneut oder wähle einen anderen Sender.</string>
     <string name="radio_favorites_error">Favoriten konnten nicht gelesen oder gespeichert werden. Versuche es erneut.</string>
     <string name="radio_no_favorites">Noch keine Favoriten. Markiere einen Sender mit dem Herz.</string>
-    <string name="radio_no_results">Keine passenden Sender. Ändere die Filter oder setze sie zurück.</string>
+    <string name="radio_no_results">Keine passenden Sender. Ändere die Suche oder das Genre.</string>
     <string name="radio_https_only">Nur HTTPS-Streams: Unverschlüsselte HTTP-Streams werden zum Schutz deiner Verbindung nicht abgespielt.</string>
     <string name="radio_source">Quelle: Radio Browser</string>
     <string name="radio_metadata_separator">\u0020·\u0020</string>

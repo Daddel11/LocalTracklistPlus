@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="streaming_title">Streaming search</string>
+    <string name="streaming_restrictions">Streaming only; availability depends on the source.</string>
+    <string name="streaming_youtube">YouTube</string>
+    <string name="streaming_soundcloud">SoundCloud</string>
+    <string name="streaming_search_hint">Search tracks</string>
+    <string name="streaming_search">Search</string>
+    <string name="streaming_search_error">Search failed. Check your connection and try again.</string>
+    <string name="streaming_resolve_error">This track could not be played. It may be unavailable or restricted.</string>
+    <string name="streaming_no_results">No results found.</string>
+    <string name="streaming_play">Play %1$s</string>
+</resources>

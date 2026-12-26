@@ -6,18 +6,16 @@ Original development credit belongs to quietswitch; this repository contains the
 
 ## Prototype Scope
 
-The prototype adds a German-first Home, local search, live Radio Browser stations with electronic subgenres, a Radio Favorites tab, an openly licensed music catalog with offline playlists, and Bibliothek navigation with a shared mini-player.
+The prototype adds a German-first Home, local search, live Radio Browser stations, and Bibliothek navigation with a shared mini-player.
 Albums, artists, playlists, favorites, folder import, and the full player reuse the upstream implementation.
-Implemented online sources: Radio Browser (streaming) and Internet Archive / Openverse (search, playlist selection, verified offline download).
-Only recordings with recording-specific, re-verified permission evidence can be downloaded; unknown and radio sources can never be downloaded.
+Radio is the first implemented online source. Spotify playlist exports can be imported in the app and in the web version: each track is searched on YouTube and added as a stream to a normal playlist. Downloads, recording and other online catalogs are not implemented.
 Existing upstream screens are not yet fully translated. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verification and limitations.
 
 ## Listen To Music
 
 1. Open **Radio** and search for a station, for example `Radio Paradise`.
 2. Optionally filter by genre, country or language, then press the station's play button.
-   The electronic row adds Minimal, Minimal Techno, Trance, Psytrance, Acid, Acid Techno, Techno, Hard Techno, Hardcore, Hardstyle, House, Deep House, Tech House and Drum & Bass.
-3. Use the heart to save a station. **Bibliothek → Radio-Favoriten** lists saved stations and works offline.
+3. Use the heart to save a station. Saved stations remain visible offline; playback needs internet.
 4. Tap the mini-player for the LIVE player. Local music remains accessible in **Bibliothek**.
 
 The first source supports direct HTTPS MP3, AAC/AAC+, Ogg/Vorbis/Opus and FLAC audio, subject to device codec support.
@@ -25,34 +23,6 @@ HTTP-only stations and HLS/M3U/PLS playlists are deliberately excluded from this
 Search is bounded to 30 results. The most recent matching search is cached for up to 24 hours for network-failure fallback.
 Radio Browser receives station searches/filter values and a play-click request. Playing connects directly to the broadcaster.
 No account, analytics SDK, stream recording, download cache or radio entries in local listening history are added.
-
-## Search And Offline Playlists
-
-1. Open **Suche**. Local results appear on top; **offene Musikkataloge** below search Internet Archive, Openverse, Audius and ccMixter.
-2. Optionally restrict to one provider with the source chips. This is not a full commercial catalog: it contains openly licensed recordings, artist-published Audius tracks and verified previews.
-3. Press **Zur Playlist hinzufügen**, choose an existing or new playlist. Tracks are queued for download automatically.
-4. **Bibliothek → Offline-Playlists** shows durable per-track progress, retry/cancel, license and attribution.
-5. Ready tracks appear in the normal playlist and play from the local file only.
-
-Downloads are foreground-independent WorkManager jobs capped at 25 MiB per track and 3 attempts.
-Every download re-checks the recording-specific license and publisher evidence before any audio byte is fetched.
-Files live in app-private storage; the media scanner never reconciles them away.
-Ordinary playlist reordering and removal stay authoritative, including mixed local/download playlists.
-
-Per-source download rules:
-
-| Source | Search | Offline download |
-|---|---|---|
-| Internet Archive | yes | only the reviewed CC BY 4.0 album |
-| Openverse (Freesound) | yes | publisher page verified per recording |
-| Audius | yes | only when the artist enabled downloads **and** the track carries a CC licence |
-| ccMixter | yes | CC0 / BY / BY-SA / BY-NC / BY-NC-SA (NC is shown in the attribution) |
-| SomaFM | radio directory, not song search | never |
-| Radio Browser | radio directory | never |
-
-Unverified results stay discovery-only and cannot be added.
-
-
 
 ## Source Repositories
 
@@ -62,29 +32,13 @@ Unverified results stay discovery-only and cannot be added.
 | [AndroidX / Media3 / Compose / Room](https://github.com/androidx/androidx) | Existing Android playback, UI, and persistence dependencies. |
 | [Radio Browser API](https://github.com/segler-alex/radiobrowser-api-rust) | Implemented station directory, search and stream resolution via its public HTTPS API. |
 | [OkHttp](https://github.com/square/okhttp) | HTTPS API and streaming transport with URL/DNS/redirect restrictions. |
-| [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) | Planned optional metadata/external-open provider; not bundled or integrated. GPLv3 obligations must be reviewed before distribution if added. |
-| [Openverse API](https://github.com/WordPress/openverse) | Implemented search metadata; downloads require independent publisher verification. |
-| [Internet Archive](https://archive.org/developers/) | Implemented search, metadata and verified file download for reviewed CC-licensed recordings. |
-| [Audius](https://docs.audius.org/developers/) | Implemented search, streaming and licence-gated downloads via the public discovery API. |
-| [ccMixter](https://ccmixter.org/) | Implemented search and CC-licensed downloads via its public query API. |
-| [SomaFM](https://somafm.com/) | Implemented second radio directory using its public channel list and official `.pls` stream endpoints. |
-| [WorkManager](https://developer.android.com/jetpack/androidx/releases/work) | Durable, network-constrained offline playlist downloads. |
+| [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) | Streaming search and audio URL resolution for YouTube/SoundCloud. GPLv3 obligations must be reviewed before distribution. |
+| [Openverse](https://github.com/WordPress/openverse) | Planned audio metadata API; not integrated. |
 
-Planned catalog services: [LibriVox API](https://librivox.org/api/info) and an authenticated catalog (e.g. Jamendo tracks API, which requires a `client_id`).
-Implemented radio services: [Radio Browser API documentation](https://docs.radio-browser.info/) and [SomaFM](https://somafm.com/).
-Not implemented: Free Music Archive (public API retired), Musopen (no usable public API), and Bandcamp / SoundCloud / YouTube Music via NewPipeExtractor (see below).
+Planned catalog services: [LibriVox API](https://librivox.org/api/info) and
+[Internet Archive developer APIs](https://archive.org/developers/).
+Implemented radio service: [Radio Browser API documentation](https://docs.radio-browser.info/).
 These links document provenance and plans, not an assertion that these services are implemented or endorse this project.
-
-### Why Bandcamp, SoundCloud and YouTube Music are not integrated
-
-The table in the requirements lists these three via NewPipeExtractor. They are deliberately **not** included:
-
-- NewPipeExtractor bypasses the official interfaces of those services, and their terms restrict stream extraction.
-- YouTube Music downloads are explicitly not generally permitted.
-- NewPipeExtractor is GPLv3; linking it changes the licence obligations of this MIT-licensed repository.
-
-If those sources are wanted, the defensible route is an official/partner API or opening the item in the provider's own app.
-
 
 ## Upstream Documentation
 
@@ -174,6 +128,19 @@ LocalTracklist is a single-module Kotlin application using Jetpack Compose, Mate
 - Streaming, remote libraries, lyrics, casting, and recommendations are outside the current scope.
 - Future Room schema changes require explicit migrations; the current database configuration can recreate local app data during an incompatible schema upgrade.
 - Automated coverage focuses on unit-tested logic rather than a broad instrumentation/UI suite.
+
+## Web-Version
+
+Im Ordner `webapp/` liegt eine Browser-Umsetzung derselben Bibliotheks- und
+Wiedergabelogik (ES Modules, kein Build-Schritt):
+
+```powershell
+cd webapp
+npm run serve
+```
+
+Danach <http://127.0.0.1:8080> öffnen. Details, Tests und Grenzen stehen in
+[`webapp/README.md`](webapp/README.md).
 
 ## Contributing
 

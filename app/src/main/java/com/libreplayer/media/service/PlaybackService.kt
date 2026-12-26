@@ -23,6 +23,8 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.common.C
@@ -32,10 +34,26 @@ import com.libreplayer.BuildConfig
 import com.libreplayer.app.LibrePlayerApplication
 import com.libreplayer.app.MainActivity
 import com.libreplayer.data.radio.RadioNetwork
+import com.libreplayer.data.radio.RadioDns
+import com.libreplayer.data.radio.RadioUrlPolicy
+import com.libreplayer.data.podcast.PodcastStreamPolicy
 import com.libreplayer.media.playback.PREVIOUS_RESTART_THRESHOLD_MS
 import com.libreplayer.media.playback.PlaybackSnapshot
 import com.libreplayer.media.playback.PlaybackSource
 import com.libreplayer.media.playback.isRadioMediaId
+import com.libreplayer.media.playback.isPodcastMediaId
+import com.libreplayer.media.playback.isStreamingMediaId
+import com.libreplayer.media.playback.streamingTrack
+import com.libreplayer.media.playback.toStreamingMediaItem
+import com.libreplayer.media.playback.toUnresolvedStreamingMediaItem
+import com.libreplayer.media.playback.asRestoredStream
+import com.libreplayer.media.playback.requiresStreamResolution
+import com.libreplayer.media.playback.isSafeStreamingUrl
+import com.libreplayer.media.playback.isRemoteMediaId
+import com.libreplayer.media.playback.isMixedQueueItem
+import com.libreplayer.media.playback.asMixedQueueItem
+import com.libreplayer.media.playback.podcastEpisode
+import com.libreplayer.media.playback.toPodcastMediaItem
 import com.libreplayer.media.playback.radioStation
 import com.libreplayer.media.playback.toRadioMediaItem
 import com.libreplayer.media.playback.radioCommands
@@ -50,6 +68,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
+import com.libreplayer.streaming.NewPipeStreamingRepository
+import com.libreplayer.streaming.StreamingRepository
+import com.libreplayer.streaming.StreamingTrack
+import com.libreplayer.streaming.ResolvedStream
+import java.net.Proxy
+import java.io.IOException
+import okhttp3.OkHttpClient
 
 @UnstableApi
 class PlaybackService : MediaSessionService() {
@@ -63,10 +90,13 @@ class PlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
     private var saveJob: Job? = null
     private var periodicSaveJob: Job? = null
+    private var streamResolveJob: Job? = null
+    private val streamingRepository: StreamingRepository by lazy { NewPipeStreamingRepository() }
     private var lastLocalSnapshot: PlaybackSnapshot? = null
     private var radioMode = false
     private var queueRevision = 0L
     private var queueWasInitialized = false
+    private var mixedReplacementInProgress = false
 
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -89,7 +119,7 @@ class PlaybackService : MediaSessionService() {
                 persistPlaybackState()
             }
             if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)) {
-                player.currentMediaItem?.mediaId?.takeIf { it.isNotBlank() && !isRadioMediaId(it) }?.let { songId ->
+                player.currentMediaItem?.mediaId?.takeIf { it.isNotBlank() && !isRemoteMediaId(it) }?.let { songId ->
                     serviceScope.launch {
                         container.libraryRepository.markSongPlayed(songId)
                     }
@@ -99,7 +129,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun updatePlaybackMode() {
-        val isRadio = isRadioMediaId(player.currentMediaItem?.mediaId)
+        val isRadio = isRemoteMediaId(player.currentMediaItem?.mediaId) || player.currentMediaItem?.isMixedQueueItem() == true
         if (isRadio == radioMode) return
         radioMode = isRadio
         player.repeatMode = if (isRadio) Player.REPEAT_MODE_OFF else lastLocalSnapshot?.repeatMode ?: Player.REPEAT_MODE_OFF
@@ -114,9 +144,14 @@ class PlaybackService : MediaSessionService() {
         }
         player = playerBuilder
             .setMediaSourceFactory(
-                DefaultMediaSourceFactory(
-                    DefaultDataSource.Factory(this, OkHttpDataSource.Factory(RadioNetwork.createClient())),
+                StreamingMediaSourceFactory(DefaultMediaSourceFactory(
+                    podcastRoutingFactory(
+                        DefaultDataSource.Factory(this, OkHttpDataSource.Factory(RadioNetwork.createClient())),
+                        OkHttpDataSource.Factory(PodcastStreamPolicy.createPlaybackClient()),
+                    ),
                 ).setLoadErrorHandlingPolicy(BoundedRadioLoadErrorPolicy()),
+                    DefaultMediaSourceFactory(OkHttpDataSource.Factory(streamingPlaybackClient()))
+                        .setLoadErrorHandlingPolicy(BoundedRadioLoadErrorPolicy())),
             )
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -134,13 +169,21 @@ class PlaybackService : MediaSessionService() {
                 }
             }
 
-        mediaSession = MediaSession.Builder(this, SystemControlPlayer(player) {
-            if (queueWasInitialized && !isRadioMediaId(player.currentMediaItem?.mediaId)) {
+        mediaSession = MediaSession.Builder(this, SystemControlPlayer(player, beforeQueueReplacement = {
+            if (queueWasInitialized && !isRemoteMediaId(player.currentMediaItem?.mediaId) && player.currentMediaItem?.isMixedQueueItem() != true) {
                 lastLocalSnapshot = buildSnapshot()
             }
-            queueRevision++
+            invalidateStreamResolution()
             queueWasInitialized = true
-        })
+        }, onTransportAction = ::invalidateStreamResolution, onStreamingPlay = ::startStreamPlayback,
+            beforeMixedQueueReplacement = {
+                mixedReplacementInProgress = true
+                saveJob?.cancel()
+                runCatching {
+                    runBlocking { container.playbackSnapshotStore.preventLocalAutoplay() }
+                    lastLocalSnapshot = lastLocalSnapshot?.copy(playWhenReady = false)
+                }.isSuccess.also { if (!it) mixedReplacementInProgress = false }
+            }, afterMixedQueueReplacement = { mixedReplacementInProgress = false }))
             .setSessionActivity(sessionActivity())
             .build()
         startPeriodicPersistence()
@@ -153,6 +196,7 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     override fun onDestroy() {
+        streamResolveJob?.cancel()
         periodicSaveJob?.cancel()
         saveJob?.cancel()
         saveBlocking()
@@ -180,8 +224,9 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun persistPlaybackState() {
-        if (!queueWasInitialized) return
+        if (!queueWasInitialized || mixedReplacementInProgress) return
         saveJob?.cancel()
+        if (player.currentMediaItem?.isMixedQueueItem() == true) return
         saveJob = serviceScope.launch {
             saveSnapshot(buildSnapshot())
         }
@@ -191,15 +236,31 @@ class PlaybackService : MediaSessionService() {
         val revision = queueRevision
         val snapshot = container.playbackSnapshotStore.snapshot.first()
         if (lastLocalSnapshot == null) {
-            lastLocalSnapshot = snapshot.copy(activeSource = PlaybackSource.LOCAL, currentRadio = null)
+            lastLocalSnapshot = snapshot.copy(activeSource = PlaybackSource.LOCAL, currentRadio = null, currentPodcast = null, currentStream = null)
         }
         if (player.mediaItemCount != 0 || revision != queueRevision) return
+        if (snapshot.activeSource == PlaybackSource.STREAMING) {
+            snapshot.currentStream?.let { track ->
+                queueWasInitialized = true
+                val position = normalizedSeekPosition(snapshot.streamPositionMs, track.durationMs)
+                installStreamItem(player, track.toUnresolvedStreamingMediaItem(), position, autoPlay = false)
+                resolveStream(track, position, autoPlay = false)
+                return
+            }
+        }
         if (snapshot.activeSource == PlaybackSource.RADIO) {
             val station = snapshot.currentRadio ?: return
             if (player.mediaItemCount != 0 || revision != queueRevision) return
             queueWasInitialized = true
             player.setMediaItem(station.toRadioMediaItem())
             player.playWhenReady = false
+            return
+        }
+        if (snapshot.activeSource == PlaybackSource.PODCAST) {
+            val episode = snapshot.currentPodcast ?: return
+            if (player.mediaItemCount != 0 || revision != queueRevision) return
+            queueWasInitialized = true
+            installPausedPodcast(player, episode.toPodcastMediaItem(), normalizedSeekPosition(snapshot.podcastPositionMs, episode.durationMillis))
             return
         }
         if (snapshot.queueIds.isEmpty()) return
@@ -238,7 +299,46 @@ class PlaybackService : MediaSessionService() {
         player.repeatMode = snapshot.repeatMode
         player.shuffleModeEnabled = snapshot.shuffleEnabled
         player.prepare()
-        player.playWhenReady = snapshot.playWhenReady
+        player.playWhenReady = snapshot.activeSource == PlaybackSource.LOCAL && snapshot.playWhenReady
+    }
+
+    private fun invalidateStreamResolution() {
+        queueRevision++
+        streamResolveJob?.cancel()
+        streamResolveJob = null
+    }
+
+    private fun startStreamPlayback(): Boolean {
+        val item = player.currentMediaItem ?: return false
+        if (!isStreamingMediaId(item.mediaId)) return false
+        val track = item.streamingTrack() ?: return true
+        if (!item.requiresStreamResolution() && player.playerError == null &&
+            (player.playbackState != Player.STATE_IDLE || item.isMixedQueueItem())) return false
+        resolveStream(track, player.currentPosition.coerceAtLeast(0L), autoPlay = true)
+        return true
+    }
+
+    private fun resolveStream(track: StreamingTrack, positionMs: Long, autoPlay: Boolean) {
+        streamResolveJob?.cancel()
+        val revision = queueRevision
+        val expectedItem = player.currentMediaItem
+        val expectedIndex = player.currentMediaItemIndex
+        streamResolveJob = serviceScope.launch {
+            val resolved = resolveFreshStream(streamingRepository, track)
+            if (!shouldApplyStreamResolution(revision, queueRevision, expectedItem, player.currentMediaItem) || expectedIndex != player.currentMediaItemIndex) return@launch
+            val position = normalizedSeekPosition(positionMs, track.durationMs)
+            if (expectedItem?.isMixedQueueItem() == true) {
+                val item = (resolved?.let(track::toStreamingMediaItem) ?: track.toUnresolvedStreamingMediaItem()).asMixedQueueItem()
+                installMixedStreamItem(player, expectedIndex, item, position, resolved != null && autoPlay)
+                return@launch
+            }
+            if (resolved == null) {
+                installStreamItem(player, track.toUnresolvedStreamingMediaItem(), position, autoPlay = false)
+                return@launch
+            }
+            val item = track.toStreamingMediaItem(resolved)
+            installStreamItem(player, if (autoPlay) item else item.asRestoredStream(), position, autoPlay)
+        }
     }
 
     private fun startPeriodicPersistence() {
@@ -246,7 +346,7 @@ class PlaybackService : MediaSessionService() {
         periodicSaveJob = serviceScope.launch {
             while (true) {
                 delay(5_000L)
-                if (player.mediaItemCount > 0 && (player.isPlaying || player.playWhenReady || player.currentPosition > 0L)) {
+                if (player.currentMediaItem?.isMixedQueueItem() != true && player.mediaItemCount > 0 && (player.isPlaying || player.playWhenReady || player.currentPosition > 0L)) {
                     saveSnapshot(buildSnapshot())
                 }
             }
@@ -254,7 +354,15 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun buildSnapshot(): PlaybackSnapshot =
-        if (isRadioMediaId(player.currentMediaItem?.mediaId)) PlaybackSnapshot(
+        if (isStreamingMediaId(player.currentMediaItem?.mediaId)) PlaybackSnapshot(
+            activeSource = PlaybackSource.STREAMING,
+            currentStream = player.currentMediaItem?.streamingTrack(),
+            streamPositionMs = player.currentPosition.coerceAtLeast(0L),
+        ) else if (isPodcastMediaId(player.currentMediaItem?.mediaId)) PlaybackSnapshot(
+            activeSource = PlaybackSource.PODCAST,
+            currentPodcast = player.currentMediaItem?.podcastEpisode(),
+            podcastPositionMs = player.currentPosition.coerceAtLeast(0L),
+        ) else if (isRadioMediaId(player.currentMediaItem?.mediaId)) PlaybackSnapshot(
             activeSource = PlaybackSource.RADIO,
             currentRadio = player.currentMediaItem?.radioStation(),
         ) else PlaybackSnapshot(
@@ -269,9 +377,9 @@ class PlaybackService : MediaSessionService() {
         )
 
     private suspend fun saveSnapshot(snapshot: PlaybackSnapshot) {
-        if (!queueWasInitialized) return
+        if (!queueWasInitialized || mixedReplacementInProgress || player.currentMediaItem?.isMixedQueueItem() == true) return
         if (snapshot.activeSource == PlaybackSource.LOCAL) lastLocalSnapshot = snapshot
-        container.playbackSnapshotStore.save(snapshot, lastLocalSnapshot.takeIf { snapshot.activeSource == PlaybackSource.RADIO })
+        container.playbackSnapshotStore.save(snapshot, lastLocalSnapshot.takeIf { snapshot.activeSource != PlaybackSource.LOCAL })
     }
 
     private fun saveBlocking() {
@@ -284,15 +392,120 @@ class PlaybackService : MediaSessionService() {
     }
 }
 
+internal fun installPausedPodcast(player: Player, item: MediaItem, positionMs: Long) {
+    player.playWhenReady = false
+    player.setMediaItem(item, positionMs)
+}
+
+internal fun installMixedStreamItem(player: Player, index: Int, item: MediaItem, positionMs: Long, autoPlay: Boolean) {
+    player.playWhenReady = false
+    player.replaceMediaItem(index, item)
+    player.seekTo(index, positionMs)
+    if (autoPlay) {
+        player.prepare()
+        player.play()
+    }
+}
+
+internal fun installStreamItem(player: Player, item: MediaItem, positionMs: Long, autoPlay: Boolean) {
+    player.playWhenReady = false
+    player.setMediaItem(item, positionMs)
+    if (autoPlay) {
+        player.prepare()
+        player.play()
+    }
+}
+
+internal suspend fun resolveFreshStream(repository: StreamingRepository, track: StreamingTrack): ResolvedStream? =
+    try {
+        withTimeoutOrNull(20_000L) { repository.resolve(track) }?.takeIf { isSafeStreamingUrl(it.url) }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+
+internal fun shouldApplyStreamResolution(
+    requestedRevision: Long,
+    currentRevision: Long,
+    requestedItem: MediaItem?,
+    currentItem: MediaItem?,
+): Boolean = requestedRevision == currentRevision && requestedItem != null && requestedItem == currentItem
+
+@UnstableApi
+internal class StreamingMediaSourceFactory(
+    private val defaultFactory: MediaSource.Factory,
+    private val streamingFactory: MediaSource.Factory,
+) : MediaSource.Factory {
+    override fun getSupportedTypes(): IntArray = (defaultFactory.supportedTypes + streamingFactory.supportedTypes).distinct().toIntArray()
+
+    override fun createMediaSource(mediaItem: MediaItem): MediaSource =
+        (if (isStreamingMediaId(mediaItem.mediaId)) streamingFactory else defaultFactory).createMediaSource(mediaItem)
+
+    override fun setDrmSessionManagerProvider(provider: DrmSessionManagerProvider): MediaSource.Factory {
+        defaultFactory.setDrmSessionManagerProvider(provider)
+        streamingFactory.setDrmSessionManagerProvider(provider)
+        return this
+    }
+
+    override fun setLoadErrorHandlingPolicy(policy: LoadErrorHandlingPolicy): MediaSource.Factory {
+        defaultFactory.setLoadErrorHandlingPolicy(policy)
+        streamingFactory.setLoadErrorHandlingPolicy(policy)
+        return this
+    }
+}
+
+internal fun streamingPlaybackClient(): OkHttpClient = OkHttpClient.Builder()
+    .proxy(Proxy.NO_PROXY)
+    .dns(RadioDns())
+    .followRedirects(false)
+    .followSslRedirects(false)
+    .addInterceptor { chain ->
+        var request = chain.request().newBuilder().removeHeader("Authorization").removeHeader("Cookie").build()
+        var redirects = 0
+        while (true) {
+            RadioUrlPolicy.requireHttpsUrl(request.url.toString())
+            val response = chain.proceed(request)
+            if (response.code !in listOf(301, 302, 303, 307, 308)) return@addInterceptor response
+            val target = response.header("Location")?.let { request.url.resolve(it) }
+            response.close()
+            if (target == null || redirects++ >= 5) throw IOException("Streaming redirect is not permitted")
+            RadioUrlPolicy.requireHttpsUrl(target.toString())
+            request = request.newBuilder().url(target).removeHeader("Authorization").removeHeader("Cookie").build()
+        }
+        @Suppress("UNREACHABLE_CODE")
+        throw IOException("Unreachable")
+    }.build()
+
 @UnstableApi
 internal class SystemControlPlayer(
     private val player: Player,
     private val beforeQueueReplacement: () -> Unit = {},
+    private val onTransportAction: () -> Unit = {},
+    private val onStreamingPlay: () -> Boolean = { false },
+    private val beforeMixedQueueReplacement: () -> Boolean = { true },
+    private val afterMixedQueueReplacement: () -> Unit = {},
 ) : ForwardingPlayer(player) {
     private val isRadio: Boolean get() = isRadioMediaId(player.currentMediaItem?.mediaId)
+    private val isPodcast: Boolean get() = isPodcastMediaId(player.currentMediaItem?.mediaId)
+    private val isStreaming: Boolean get() = isStreamingMediaId(player.currentMediaItem?.mediaId)
+    private val isMixed: Boolean get() = player.currentMediaItem?.isMixedQueueItem() == true
     private val listeners = java.util.IdentityHashMap<Player.Listener, Player.Listener>()
 
-    override fun getAvailableCommands(): Player.Commands = radioCommands(super.getAvailableCommands(), isRadio)
+    private fun filteredCommands(commands: Player.Commands): Player.Commands = when {
+        isRadio -> radioCommands(commands, true)
+        isPodcast || isStreaming || isMixed -> commands.buildUpon().removeAll(Player.COMMAND_SET_SHUFFLE_MODE, Player.COMMAND_SET_REPEAT_MODE).build()
+        else -> commands
+    }
+
+    private val sourceMode: Int get() = when {
+        isRadio -> 1
+        isPodcast -> 2
+        isStreaming -> 3
+        else -> 0
+    }
+
+    override fun getAvailableCommands(): Player.Commands = filteredCommands(super.getAvailableCommands())
 
     override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
 
@@ -304,7 +517,7 @@ internal class SystemControlPlayer(
 
     override fun addListener(listener: Player.Listener) {
         if (listeners.containsKey(listener)) return
-        var lastRadioMode = isRadio
+        var lastSourceMode = sourceMode
         val forwarding = object : Player.Listener {
             override fun onTimelineChanged(timeline: Timeline, reason: Int) =
                 listener.onTimelineChanged(timeline, reason)
@@ -401,12 +614,12 @@ internal class SystemControlPlayer(
             override fun onMetadata(metadata: Metadata) = listener.onMetadata(metadata)
 
             override fun onAvailableCommandsChanged(availableCommands: Player.Commands) {
-                listener.onAvailableCommandsChanged(radioCommands(availableCommands, isRadio))
+                listener.onAvailableCommandsChanged(filteredCommands(availableCommands))
             }
 
             override fun onEvents(player: Player, events: Player.Events) {
-                val changed = lastRadioMode != isRadio
-                lastRadioMode = isRadio
+                val changed = lastSourceMode != sourceMode
+                lastSourceMode = sourceMode
                 if (changed) listener.onAvailableCommandsChanged(this@SystemControlPlayer.availableCommands)
                 val forwardedEvents = if (changed) Player.Events(
                     FlagSet.Builder().apply {
@@ -427,6 +640,17 @@ internal class SystemControlPlayer(
 
     override fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
         beforeQueueReplacement()
+        if (mediaItems.any { it.isMixedQueueItem() }) {
+            if (!beforeMixedQueueReplacement()) return
+            try {
+                player.repeatMode = Player.REPEAT_MODE_OFF
+                player.shuffleModeEnabled = false
+                super.setMediaItems(mediaItems, startIndex, startPositionMs)
+            } finally {
+                afterMixedQueueReplacement()
+            }
+            return
+        }
         super.setMediaItems(mediaItems, startIndex, startPositionMs)
     }
 
@@ -456,16 +680,40 @@ internal class SystemControlPlayer(
     }
 
     override fun play() {
+        onTransportAction()
+        if (onStreamingPlay()) return
         prepareRadioForPlay()
         super.play()
     }
 
+    override fun prepare() {
+        val item = player.currentMediaItem
+        if (isStreaming && (item?.requiresStreamResolution() == true || player.playerError != null)) return
+        super.prepare()
+    }
+
     override fun setPlayWhenReady(playWhenReady: Boolean) {
+        onTransportAction()
+        if (playWhenReady && onStreamingPlay()) return
         if (playWhenReady) prepareRadioForPlay()
         super.setPlayWhenReady(playWhenReady)
     }
 
+    override fun pause() {
+        onTransportAction()
+        super.pause()
+    }
+
+    override fun stop() {
+        onTransportAction()
+        super.stop()
+    }
+
     private fun prepareRadioForPlay() {
+        if (isPodcast && playbackState == Player.STATE_IDLE) {
+            player.prepare()
+            return
+        }
         if (!isRadio) return
         val ended = playbackState == Player.STATE_ENDED
         val needsPrepare = ended || playerError != null || playbackState == Player.STATE_IDLE
@@ -477,54 +725,65 @@ internal class SystemControlPlayer(
     }
 
     override fun setRepeatMode(repeatMode: Int) {
-        if (!isRadio) super.setRepeatMode(repeatMode)
+        if (!isRadio && !isPodcast && !isStreaming && !isMixed) super.setRepeatMode(repeatMode)
     }
 
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
-        if (!isRadio) super.setShuffleModeEnabled(shuffleModeEnabled)
+        if (!isRadio && !isPodcast && !isStreaming && !isMixed) super.setShuffleModeEnabled(shuffleModeEnabled)
     }
 
     override fun seekTo(positionMs: Long) {
+        onTransportAction()
         if (!isRadio) super.seekTo(positionMs)
     }
 
     override fun seekToDefaultPosition() {
+        onTransportAction()
         if (!isRadio) super.seekToDefaultPosition()
     }
 
     override fun seekToDefaultPosition(mediaItemIndex: Int) {
-        if (!isRadio) super.seekToDefaultPosition(mediaItemIndex)
+        onTransportAction()
+        if (isRadio) return
+        recoverAfterFailedItemChange { super.seekToDefaultPosition(mediaItemIndex) }
     }
 
     override fun seekBack() {
+        onTransportAction()
         if (!isRadio) super.seekBack()
     }
 
     override fun seekForward() {
+        onTransportAction()
         if (!isRadio) super.seekForward()
     }
 
     override fun seekToNext() {
+        onTransportAction()
         if (isRadio) return
         recoverAfterFailedItemChange { super.seekToNext() }
     }
 
     override fun seekToNextMediaItem() {
+        onTransportAction()
         if (isRadio) return
         recoverAfterFailedItemChange { super.seekToNextMediaItem() }
     }
 
     override fun seekToPreviousMediaItem() {
+        onTransportAction()
         if (isRadio) return
         recoverAfterFailedItemChange { super.seekToPreviousMediaItem() }
     }
 
     override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
+        onTransportAction()
         if (isRadio) return
         recoverAfterFailedItemChange { super.seekTo(mediaItemIndex, positionMs) }
     }
 
     override fun seekToPrevious() {
+        onTransportAction()
         if (isRadio) return
         when (
             systemPreviousAction(

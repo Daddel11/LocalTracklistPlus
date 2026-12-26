@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
@@ -89,19 +90,27 @@ fun NowPlayingScreen(
         RadioNowPlayingScreen(playbackState, onBack, onTogglePlayPause)
         return
     }
+    if (playbackState.currentPodcast != null) {
+        PodcastNowPlayingScreen(playbackState, onBack, onTogglePlayPause, onSeekTo)
+        return
+    }
+    if (playbackState.currentStream != null) {
+        StreamNowPlayingScreen(playbackState, onBack, onTogglePlayPause, onSeekTo, onSkipPrevious, onSkipNext)
+        return
+    }
     val song = playbackState.currentSong
     if (song == null) {
         Scaffold(
             topBar = {
                 TopAppBar(
                     title = { Text("Now Playing") },
-                    navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                 )
             },
         ) { padding ->
             EmptyState(
                 title = "Nothing loaded",
-                message = "Pick a song from your local library to start playback.",
+                message = playbackState.errorMessage ?: "Pick a song from your local library to start playback.",
                 modifier = Modifier.padding(padding),
             )
         }
@@ -121,7 +130,7 @@ fun NowPlayingScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Now Playing") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                 actions = {
                     NowPlayingMoreMenu(
                         onOpenAudioDetails = { onOpenAudioDetails(song.id) },
@@ -196,7 +205,7 @@ fun NowPlayingScreen(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onToggleShuffle) {
+                IconButton(onClick = onToggleShuffle, enabled = !playbackState.isMixedQueue) {
                     Icon(
                         Icons.Filled.Shuffle,
                         contentDescription = "Toggle shuffle",
@@ -217,7 +226,7 @@ fun NowPlayingScreen(
                 IconButton(onClick = onSkipNext) {
                     Icon(Icons.Filled.SkipNext, contentDescription = "Next")
                 }
-                IconButton(onClick = onCycleRepeatMode) {
+                IconButton(onClick = onCycleRepeatMode, enabled = !playbackState.isMixedQueue) {
                     Icon(
                         imageVector = when (playbackState.repeatMode) {
                             Player.REPEAT_MODE_ONE -> Icons.Filled.RepeatOne
@@ -243,10 +252,78 @@ fun NowPlayingScreen(
                         contentDescription = if (song.isFavorite) "Remove favorite" else "Add favorite",
                     )
                 }
-                IconButton(onClick = onOpenQueue) {
+                IconButton(onClick = onOpenQueue, enabled = !playbackState.isMixedQueue) {
                     Icon(Icons.Filled.QueueMusic, contentDescription = "Open queue")
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StreamNowPlayingScreen(state: PlaybackUiState, onBack: () -> Unit, onToggle: () -> Unit, onSeek: (Long) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit) {
+    val track = state.currentStream ?: return
+    var slider by remember(track.provider, track.id) { mutableFloatStateOf(state.positionMs.toFloat()) }
+    var dragging by remember(track.provider, track.id) { mutableStateOf(false) }
+    LaunchedEffect(state.positionMs, track.provider, track.id, dragging) {
+        if (!dragging) slider = state.positionMs.toFloat()
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text("Now Playing") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }) }) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ArtworkThumbnail(artworkUri = null, fallbackText = track.title, variant = ArtworkVariant.FULL,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).height(240.dp))
+            Text(track.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(track.artist, style = MaterialTheme.typography.bodyLarge)
+            state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+            if (state.isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Slider(value = slider.coerceIn(0f, state.durationMs.coerceAtLeast(1L).toFloat()),
+                onValueChange = { dragging = true; slider = it },
+                onValueChangeFinished = { onSeek(slider.toLong()); dragging = false },
+                enabled = state.durationMs > 0L,
+                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(), modifier = Modifier.fillMaxWidth())
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatDuration(slider.toLong()))
+                Text(formatRemainingDuration(slider.toLong(), state.durationMs))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (state.isMixedQueue) IconButton(onClick = onPrevious) { Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous") }
+                Button(onClick = onToggle) { Text(if (state.primaryControlShowsPause) "Pause" else if (state.errorMessage != null) "Retry" else "Play") }
+                if (state.isMixedQueue) IconButton(onClick = onNext) { Icon(Icons.Filled.SkipNext, contentDescription = "Next") }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PodcastNowPlayingScreen(state: PlaybackUiState, onBack: () -> Unit, onToggle: () -> Unit, onSeek: (Long) -> Unit) {
+    val episode = state.currentPodcast ?: return
+    var slider by remember(episode.id) { mutableFloatStateOf(state.positionMs.toFloat()) }
+    var dragging by remember(episode.id) { mutableStateOf(false) }
+    LaunchedEffect(state.positionMs, episode.id, dragging) {
+        if (!dragging) slider = state.positionMs.toFloat()
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text("Podcast") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } }) }) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ArtworkThumbnail(artworkUri = null, fallbackText = episode.title, variant = ArtworkVariant.FULL,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).height(240.dp))
+            Text(episode.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(episode.podcastTitle, style = MaterialTheme.typography.bodyLarge)
+            state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+            if (state.isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Slider(value = slider.coerceIn(0f, state.durationMs.coerceAtLeast(1L).toFloat()),
+                onValueChange = { dragging = true; slider = it },
+                onValueChangeFinished = { onSeek(slider.toLong()); dragging = false },
+                enabled = state.durationMs > 0L,
+                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat(), modifier = Modifier.fillMaxWidth())
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatDuration(slider.toLong()))
+                Text(formatRemainingDuration(slider.toLong(), state.durationMs))
+            }
+            Button(onClick = onToggle) { Text(if (state.primaryControlShowsPause) "Pause" else if (state.errorMessage != null) "Retry" else "Play") }
         }
     }
 }
@@ -264,7 +341,7 @@ private fun RadioNowPlayingScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.radio_player_title)) },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text(stringResource(R.string.radio_player_back)) }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.radio_player_back)) }
                 },
             )
         },
@@ -381,7 +458,7 @@ fun PlaybackQueueScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Queue") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->

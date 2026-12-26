@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="streaming_add_to_playlist">Add %1$s to playlist</string>
+    <string name="streaming_choose_playlist">Choose a playlist</string>
+    <string name="streaming_no_playlists">No playlists yet. Create a playlist first.</string>
+    <string name="streaming_cancel">Cancel</string>
+</resources>

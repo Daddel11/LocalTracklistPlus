@@ -10,6 +10,7 @@ import com.libreplayer.app.LibrePlayerApplication
 import com.libreplayer.data.database.AppDatabase
 import com.libreplayer.data.database.MIGRATION_1_2
 import com.libreplayer.data.database.MIGRATION_2_3
+import com.libreplayer.data.database.MIGRATION_3_4
 import com.libreplayer.data.repository.*
 import com.libreplayer.data.repository.ProvenanceFixtures as F
 import com.libreplayer.library.scanner.*
@@ -50,11 +51,11 @@ class SourceMigrationInstrumentedTest {
         assertEquals(before, migrated)
         assertEquals(snapshot, store.snapshot.first())
         assertArrayEquals(preferencesBefore, preferenceFile.readBytes())
-        assertEquals(3, db.openHelper.writableDatabase.version)
+        assertEquals(4, db.openHelper.writableDatabase.version)
         assertEquals(listOf("media:43"), db.sourceDao().getProtections().map { it.songId })
         assertEquals(4, db.sourceDao().getMemberships().size)
         assertTrue(db.sourceDao().getSources().all { it.version == null && it.generation == null })
-        db = Room.databaseBuilder(app, AppDatabase::class.java, path.path).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        db = Room.databaseBuilder(app, AppDatabase::class.java, path.path).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
         assertEquals(before, capture(oldTables) { db.openHelper.writableDatabase.query(it) })
         val userTables = listOf("playlists", "playlist_songs", "recently_played")
         val userBefore = capture(userTables) { db.openHelper.writableDatabase.query(it) }
@@ -142,7 +143,7 @@ class SourceMigrationInstrumentedTest {
     }
 
     @Test fun normalPrimaryRefreshAndPartialSourceFailure() = runBlocking {
-        val db = Room.databaseBuilder(app, AppDatabase::class.java, "primary-smoke.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        val db = Room.databaseBuilder(app, AppDatabase::class.java, "primary-smoke.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
         val scanner = DeviceLibraryScanner(app, AudioMetadataReader(app))
         val first = scanner.scan(emptyList(), emptyList(), emptyList(), emptyList(), LibraryScanMode.FULL_REBUILD)
         assertFalse(first.sources.any { it is SourceScan.Unavailable })

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121216">
+  <title>LocalTracklist</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c5cff'/%3E%3Cpath d='M24 44V22l20-4v22' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='44' r='5' fill='white'/%3E%3Ccircle cx='40' cy='40' r='5' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#/home" aria-label="LocalTracklist Startseite">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-name">LocalTracklist</span>
+      </a>
+      <nav class="nav" id="main-nav">
+        <a href="#/home" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Home</span></a>
+        <a href="#/library" data-nav="library"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Bibliothek</span></a>
+        <a href="#/favorites" data-nav="favorites"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Favoriten</span></a>
+        <a href="#/playlists" data-nav="playlists"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7M18 13v6M15 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Playlists</span></a>
+        <a href="#/radio" data-nav="radio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Radio</span></a>
+        <a href="#/podcasts" data-nav="podcasts"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Podcasts</span></a>
+        <a href="#/genres" data-nav="genres"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Genres</span></a>
+        <a href="#/settings" data-nav="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.4 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.9 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Einstellungen</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <p class="muted small">Lokal, ohne Konto.<br>Keine Cloud, keine Werbung.</p>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <a class="mobile-brand" href="#/home">LocalTracklist</a>
+        <form class="global-search" id="global-search-form" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="global-search-input" type="search" placeholder="Songs, Alben, Interpreten suchen" autocomplete="off" aria-label="Bibliothek durchsuchen">
+        </form>
+        <button class="icon-button" id="theme-toggle" title="Design umschalten" aria-label="Design umschalten">
+          <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="player-bar" id="player-bar" hidden>
+    <div class="player-track">
+      <div class="player-art" id="player-art"></div>
+      <div class="player-text">
+        <a id="player-title" class="player-title" href="#/now-playing"></a>
+        <span id="player-artist" class="player-artist"></span>
+      </div>
+    </div>
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="icon-button small" data-player="shuffle" id="btn-shuffle" title="Zufallswiedergabe" aria-label="Zufallswiedergabe">
+          <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-button" data-player="previous" title="Zurück" aria-label="Zurück">
+          <svg viewBox="0 0 24 24"><path d="M19 5v14L8 12zM5 5v14" fill="currentColor"/></svg>
+        </button>
+        <button class="play-button" data-player="toggle" title="Wiedergabe" aria-label="Wiedergabe">
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-button" data-player="next" title="Weiter" aria-label="Weiter">
+          <svg viewBox="0 0 24 24"><path d="M5 5v14l11-7zM19 5v14" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-button small" data-player="repeat" id="btn-repeat" title="Wiederholen" aria-label="Wiederholen">
+          <svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="repeat-one" aria-hidden="true">1</span>
+        </button>
+      </div>
+      <div class="player-progress">
+        <span id="player-position">0:00</span>
+        <input type="range" id="player-seek" min="0" max="1000" value="0" step="1" aria-label="Wiedergabeposition">
+        <span id="player-duration">0:00</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <a class="icon-button small" href="#/queue" title="Warteschlange" aria-label="Warteschlange">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </a>
+      <div class="volume">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="range" id="player-volume" min="0" max="100" value="90" aria-label="Lautstärke">
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Hauptnavigation">
+    <a href="#/home" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Home</span></a>
+    <a href="#/library" data-nav="library"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Bibliothek</span></a>
+    <a href="#/radio" data-nav="radio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Radio</span></a>
+    <a href="#/podcasts" data-nav="podcasts"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Podcasts</span></a>
+    <a href="#/playlists" data-nav="playlists"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7M18 13v6M15 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Playlists</span></a>
+    <button type="button" data-action="open-mobile-menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><span>Mehr</span></button>
+  </nav>
+
+  <dialog id="add-to-playlist-dialog" class="dialog">
+    <form method="dialog" class="dialog-card" id="add-to-playlist-form">
+      <h2>Zu Playlist hinzufügen</h2>
+      <div id="playlist-options" class="playlist-options"></div>
+      <label class="field">
+        <span>Neue Playlist</span>
+        <input type="text" id="new-playlist-name" placeholder="Name der Playlist">
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" class="button ghost">Abbrechen</button>
+        <button value="create" class="button ghost" id="create-playlist-button">Neu anlegen</button>
+        <button value="add" class="button primary" id="confirm-add-button">Hinzufügen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="mobile-menu-dialog" class="dialog">
+    <div class="dialog-card">
+      <h2>Mehr</h2>
+      <div class="mobile-menu-list">
+        <a href="#/favorites">Favoriten</a>
+        <a href="#/genres">Genres</a>
+        <a href="#/settings">Einstellungen</a>
+        <a href="#/queue">Warteschlange</a>
+      </div>
+      <div class="dialog-actions" style="margin-top:14px">
+        <button class="button ghost" data-action="close-mobile-menu">Schließen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

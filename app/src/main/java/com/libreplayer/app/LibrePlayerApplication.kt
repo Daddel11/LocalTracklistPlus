@@ -1,6 +1,7 @@
 package com.libreplayer.app
 
 import android.app.Application
+import com.libreplayer.streaming.seedBundledPlaylists
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +18,15 @@ class LibrePlayerApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         appContainer = AppContainer(this)
+        applicationScope.launch {
+            try {
+                seedBundledPlaylists(this@LibrePlayerApplication, appContainer.playlistRepository, appContainer.streamingPlaylistRepository)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                android.util.Log.w("LocalTracklist", "Bundled playlists not imported", error)
+            }
+        }
     }
 
     fun recoverOfflineDownloads() {

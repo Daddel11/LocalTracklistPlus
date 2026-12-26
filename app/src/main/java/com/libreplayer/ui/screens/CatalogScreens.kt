@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
@@ -77,7 +78,6 @@ fun CatalogSearchScreen(
         ) {
             item {
                 CatalogHeading(stringResource(R.string.catalog_title))
-                Text(stringResource(R.string.catalog_scope), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = state.query,
                     onValueChange = onQueryChange,
@@ -143,7 +143,7 @@ fun CatalogSearchScreen(
             items(state.tracks, key = { "catalog:${it.id}" }) { track ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        CatalogTrackMetadata(track)
+                        CatalogTrackMetadata(track, compact = true)
                         Button(
                             onClick = { selectedTrack = track },
                             enabled = track.downloadAllowed || CatalogRights.canVerifyOnDemand(track),
@@ -240,7 +240,7 @@ fun OfflinePlaylistScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.catalog_back)) }
+                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.catalog_back)) }
                 CatalogHeading(name.take(200))
                 Button(onClick = { onPlay(queue, 0) }, enabled = queue.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.catalog_play_all)) }
                 TextButton(onClick = onDownloadAll, enabled = tracks.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.catalog_download)) }
@@ -290,7 +290,7 @@ private fun catalogDownloadStateLabel(entry: CatalogPlaylistTrack): Int = when (
 }
 
 @Composable
-private fun CatalogTrackMetadata(track: CatalogTrack) {
+private fun CatalogTrackMetadata(track: CatalogTrack, compact: Boolean = false) {
     var showDetails by rememberSaveable(track.id) { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Default.MusicNote, null, Modifier.size(40.dp))
@@ -302,9 +302,11 @@ private fun CatalogTrackMetadata(track: CatalogTrack) {
     Text(stringResource(R.string.catalog_source, catalogProviderLabel(track.providerId)), style = MaterialTheme.typography.labelMedium)
     if (track.isPreview) Text(stringResource(R.string.catalog_preview), color = MaterialTheme.colorScheme.tertiary)
     val missing = stringResource(R.string.catalog_not_provided)
-    Text(stringResource(R.string.catalog_license, track.licenseUrl.ifBlank { missing }.take(500)), maxLines = 2, overflow = TextOverflow.Ellipsis)
-    Text(stringResource(R.string.catalog_attribution, track.attribution.ifBlank { missing }.take(1000)), maxLines = 3, overflow = TextOverflow.Ellipsis)
-    if (track.rightsNote.isNotBlank()) Text(track.rightsNote.take(1000), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    if (!compact) {
+        Text(stringResource(R.string.catalog_license, track.licenseUrl.ifBlank { missing }.take(500)), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.catalog_attribution, track.attribution.ifBlank { missing }.take(1000)), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (track.rightsNote.isNotBlank()) Text(track.rightsNote.take(1000), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
     TextButton(onClick = { showDetails = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.catalog_details)) }
     if (showDetails) {
         AlertDialog(

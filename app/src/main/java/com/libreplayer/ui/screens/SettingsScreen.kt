@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -77,7 +78,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.plus_settings)) },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text(stringResource(R.string.plus_back)) }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.plus_back)) }
                 },
                 actions = {
                     IconButton(onClick = onSearch) {

@@ -1,0 +1,13 @@
+<resources>
+    <string name="podcast_title">Podcasts</string>
+    <string name="podcast_privacy">Searches use Apple Podcasts. Playback connects to the episode host.</string>
+    <string name="podcast_search">Search podcasts</string>
+    <string name="podcast_search_button">Search</string>
+    <string name="podcast_back">Back to results</string>
+    <string name="podcast_loading">Loading podcasts</string>
+    <string name="podcast_error">Could not load podcasts. Check your connection and try again.</string>
+    <string name="podcast_retry">Retry</string>
+    <string name="podcast_empty">No results found.</string>
+    <string name="podcast_play">Play episode</string>
+    <string name="podcast_unavailable">Playback unavailable: episode host or connection is not approved.</string>
+</resources>

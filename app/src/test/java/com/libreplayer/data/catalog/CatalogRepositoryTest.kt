@@ -45,6 +45,28 @@ class CatalogRepositoryTest {
         assertTrue(result.errors.containsKey("openverse"))
     }
 
+    @Test fun openverseAnonymousSearchReturnsLiveShapedFreesoundResult() = runTest {
+        val transport = fixtureTransport()
+        transport.jsonReply = { url ->
+            assertEquals("freesound", url.queryParameter("source"))
+            assertEquals("piano", url.queryParameter("q"))
+            if ((url.queryParameter("page_size")?.toIntOrNull() ?: 0) > 20) {
+                throw CatalogException(CatalogError.HTTP, "page_size may not exceed 20 for anonymous requests", 401)
+            }
+            JSONObject().put("results", JSONArray().put(CatalogFixtures.openverse())).toString()
+        }
+        transport.evidenceReply = { throw IOException("Publisher unavailable") }
+
+        val result = CatalogSearchRepository(transport).search("", "openverse")
+        assertEquals("20", transport.jsonCalls.single().queryParameter("page_size"))
+        val track = result.tracks.single()
+        assertEquals(CatalogFixtures.OV_ID, track.providerItemId)
+        assertEquals("186942", track.assetId)
+        assertEquals("https://cdn.freesound.org/previews/186/186942_2594536-hq.mp3", track.streamUrl)
+        assertFalse(track.downloadAllowed)
+        assertFalse(CatalogRights.isAuthorized(track))
+    }
+
     @Test fun archiveMetadataRequestsAreDeduplicatedAndCappedAtThree() = runTest {
         val transport = fixtureTransport()
         transport.jsonReply = { url ->

@@ -6,7 +6,7 @@
     <string name="discovery_settings">Einstellungen öffnen</string>
     <string name="discovery_local_label">DEIN GERÄT. DEIN SOUND.</string>
     <string name="discovery_hero_title">Musik, die\ndir gehört.</string>
-    <string name="discovery_hero_description">Deine lokale Sammlung im Mittelpunkt. Ohne Konto. Ohne Umwege.</string>
+    <string name="discovery_hero_description">Deine lokale Sammlung. Ohne Konto.</string>
     <string name="discovery_open_library">Zur Bibliothek</string>
     <plurals name="discovery_library_count">
         <item quantity="one">%d Titel in deiner Bibliothek</item>
@@ -20,9 +20,9 @@
     <string name="discovery_loading_message">Bereits verfügbare Musik bleibt hier sichtbar.</string>
     <string name="discovery_error">Die Sammlung konnte nicht vollständig geladen werden</string>
     <string name="discovery_permission_title">Zugriff auf deine Musik fehlt</string>
-    <string name="discovery_permission_message">Öffne die Bibliothek, um den Musikzugriff zu verwalten oder lokale Ordner hinzuzufügen.</string>
+    <string name="discovery_permission_message">Musikzugriff und lokale Ordner in der Bibliothek verwalten.</string>
     <string name="discovery_empty_title">Hier beginnt deine Sammlung</string>
-    <string name="discovery_empty_message">Noch keine Musik vorhanden. Öffne die Bibliothek und füge deine lokalen Titel hinzu.</string>
+    <string name="discovery_empty_message">Füge lokale Titel in der Bibliothek hinzu.</string>
     <string name="discovery_albums">Deine Alben</string>
     <string name="discovery_playlists">Deine Playlists</string>
     <string name="discovery_favorites">Deine Favoriten</string>

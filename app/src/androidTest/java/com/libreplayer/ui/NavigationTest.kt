@@ -4,14 +4,15 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -36,35 +37,40 @@ class NavigationTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun fourTabsRemainReachableAndRadioExplainsNetworkUse() {
-        selectedItem("Home").assertIsSelected()
-        selectedItem("Suche").performClick().assertIsSelected()
-        selectedItem("Radio").performClick().assertIsSelected()
-        compose.onNodeWithText(compose.activity.getString(R.string.radio_privacy)).assertIsDisplayed()
-        selectedItem("Bibliothek").performClick().assertIsSelected()
-        selectedItem("Home").performClick().assertIsSelected()
+    fun fourAccessibleTabsRemainReachableAndRadioExplainsNetworkUse() {
+        val tabs = listOf(R.string.plus_search, R.string.plus_radio,
+            R.string.plus_podcasts, R.string.plus_library)
+        tabs.forEach { tab ->
+            bottomItem(tab).assertIsDisplayed().assertHasClickAction()
+            if (tab == R.string.plus_library) bottomItem(tab).assertIsSelected()
+            else bottomItem(tab).assertIsNotSelected()
+        }
+        tabs.forEach { selected ->
+            bottomItem(selected).performClick().assertIsSelected()
+            tabs.filter { it != selected }.forEach { bottomItem(it).assertIsNotSelected() }
+            if (selected == R.string.plus_radio) {
+                compose.onNodeWithText(compose.activity.getString(R.string.radio_privacy)).assertIsDisplayed()
+            }
+        }
     }
 
     @Test
-    fun librarySectionSurvivesHomeShortcutAndRadioTab() {
+    fun librarySectionSurvivesSearchAndRadioTabs() {
         var stage = "initial Library"
         try {
-            selectedItem("Bibliothek").performClick().assertIsSelected()
+            bottomItem(R.string.plus_library).assertIsSelected()
             stage = "select Alben"
-        selectedItem("Alben").performScrollTo().performClick().assertIsSelected()
-            stage = "return Home"
-            selectedItem("Home").performClick().assertIsSelected()
-            stage = "Home Library shortcut"
-            compose.onAllNodesWithText(compose.activity.getString(R.string.discovery_open_library))
-                .onFirst().performScrollTo().assertIsDisplayed().performClick()
-            stage = "Library restored after Home shortcut"
-            selectedItem("Bibliothek").assertIsSelected()
-            selectedItem("Alben").assertIsSelected()
+            selectedItem(compose.activity.getString(R.string.plus_albums)).performScrollTo().performClick().assertIsSelected()
+            stage = "open Search"
+            bottomItem(R.string.plus_search).performClick().assertIsSelected()
+            stage = "Library restored after Search"
+            bottomItem(R.string.plus_library).performClick().assertIsSelected()
+            selectedItem(compose.activity.getString(R.string.plus_albums)).assertIsSelected()
             stage = "open Radio"
-            selectedItem("Radio").performClick().assertIsSelected()
+            bottomItem(R.string.plus_radio).performClick().assertIsSelected()
             stage = "Library restored after Radio"
-            selectedItem("Bibliothek").performClick().assertIsSelected()
-            selectedItem("Alben").assertIsSelected()
+            bottomItem(R.string.plus_library).performClick().assertIsSelected()
+            selectedItem(compose.activity.getString(R.string.plus_albums)).assertIsSelected()
         } catch (failure: Throwable) {
             Log.e("NavigationTest", "Navigation failure at: $stage", failure)
             runCatching { compose.onRoot(useUnmergedTree = true).printToLog("NavigationTest") }
@@ -88,11 +94,16 @@ class NavigationTest {
     }
 
     @Test
-    fun settingsOffersVisibleReturnToHome() {
-        compose.onNodeWithContentDescription(compose.activity.getString(R.string.discovery_settings)).performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.plus_back)).performClick()
-        selectedItem("Home").assertIsSelected()
+    fun settingsOffersVisibleReturnToLibrary() {
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.plus_settings)).performScrollTo().performClick()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.plus_back)).assertIsDisplayed().performClick()
+        bottomItem(R.string.plus_library).assertIsSelected()
     }
+
+    private fun bottomItem(label: Int) = compose.onNode(
+        hasContentDescription(compose.activity.getString(label)) and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected),
+    )
 
     private fun selectedItem(text: String) = compose.onNode(
         hasText(text) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected),

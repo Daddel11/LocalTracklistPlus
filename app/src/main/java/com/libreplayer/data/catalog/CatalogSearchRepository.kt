@@ -214,7 +214,7 @@ class CatalogSearchRepository internal constructor(private val transport: Catalo
 
         internal fun openverseSearchUrl(query: String): HttpUrl = "https://api.openverse.org/v1/audio/".toHttpUrl().newBuilder()
             .addQueryParameter("q", query).addQueryParameter("source", "freesound")
-            .addQueryParameter("license", "cc0,by,by-sa").addQueryParameter("page_size", "30")
+            .addQueryParameter("license", "cc0,by,by-sa").addQueryParameter("page_size", "20")
             .addQueryParameter("page", "1").addQueryParameter("format", "json").build()
 
         internal fun openverseDetailUrl(id: String): HttpUrl {

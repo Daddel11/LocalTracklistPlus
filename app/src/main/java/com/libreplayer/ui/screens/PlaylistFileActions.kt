@@ -11,6 +11,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,12 +30,16 @@ import kotlinx.coroutines.launch
 internal fun PlaylistFileActions(playlists: List<UserPlaylist>) {
     val application = LocalContext.current.applicationContext as LibrePlayerApplication
     val interchange = application.appContainer.playlistInterchange
+    val spotifyImporter = application.appContainer.spotifyImporter
+    val spotifyProgress by spotifyImporter.progress.collectAsState()
+    val spotifyResult by spotifyImporter.result.collectAsState()
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<PlaylistImportPreview?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var exporting by rememberSaveable { mutableStateOf<Long?>(null) }
     var exportMenu by remember { mutableStateOf(false) }
+    var importMenu by remember { mutableStateOf(false) }
 
     fun perform(action: suspend () -> Unit) {
         if (busy) return
@@ -64,8 +69,26 @@ internal fun PlaylistFileActions(playlists: List<UserPlaylist>) {
                 "${result.uriReferences} content URI references require the same provider/library and are not portable file paths."
         }
     }
-    TextButton(enabled = !busy && preview == null, onClick = { open.launch(arrayOf("*/*")) }) {
-        Text(if (busy) "Working…" else "Import M3U")
+    val openSpotify = rememberLauncherForActivityResult(LocalPlaylistDocument()) { uri ->
+        if (uri != null) spotifyImporter.start(uri)
+    }
+    Box {
+        TextButton(
+            enabled = !busy && preview == null && spotifyProgress == null,
+            onClick = { importMenu = true },
+        ) {
+            Text(if (busy) "Working…" else "Import")
+        }
+        DropdownMenu(expanded = importMenu, onDismissRequest = { importMenu = false }) {
+            DropdownMenuItem(text = { Text("M3U playlist") }, onClick = {
+                importMenu = false
+                open.launch(arrayOf("*/*"))
+            })
+            DropdownMenuItem(text = { Text("Spotify export (JSON)") }, onClick = {
+                importMenu = false
+                openSpotify.launch(arrayOf("application/json", "text/json", "text/plain", "*/*"))
+            })
+        }
     }
     Box {
         TextButton(enabled = !busy && preview == null && playlists.isNotEmpty(), onClick = { exportMenu = true }) {
@@ -97,6 +120,22 @@ internal fun PlaylistFileActions(playlists: List<UserPlaylist>) {
                 }) { Text("Import ${pending.report.importSongIds.size} songs") }
             },
             dismissButton = { TextButton(enabled = !busy, onClick = { preview = null }) { Text("Cancel") } },
+        )
+    }
+    spotifyProgress?.let { progress ->
+        AlertDialog(
+            onDismissRequest = { spotifyImporter.cancel() },
+            title = { Text("Importing Spotify playlists") },
+            text = { Text("${progress.done} / ${progress.total} tracks\n${progress.playlist}\n\nYouTube search runs once per track and can take a few minutes.") },
+            confirmButton = { TextButton(onClick = { spotifyImporter.cancel() }) { Text("Cancel") } },
+        )
+    }
+    spotifyResult?.let { result ->
+        AlertDialog(
+            onDismissRequest = { spotifyImporter.clearResult() },
+            title = { Text("Spotify import") },
+            text = { Text(result) },
+            confirmButton = { TextButton(onClick = { spotifyImporter.clearResult() }) { Text("OK") } },
         )
     }
     message?.let { result ->

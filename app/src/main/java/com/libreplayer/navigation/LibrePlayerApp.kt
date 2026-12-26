@@ -16,6 +16,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Podcasts
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
@@ -29,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +73,15 @@ import com.libreplayer.ui.screens.SongsSection
 import com.libreplayer.ui.screens.HomeScreen
 import com.libreplayer.ui.screens.RadioScreen
 import com.libreplayer.ui.screens.RadioViewModel
+import com.libreplayer.ui.screens.PodcastScreen
+import com.libreplayer.ui.screens.PodcastViewModel
+import com.libreplayer.ui.screens.PodcastFavoritesScreen
+import com.libreplayer.ui.screens.StreamingScreen
+import com.libreplayer.ui.screens.StreamingViewModel
+import com.libreplayer.streaming.NewPipeStreamingRepository
+import com.libreplayer.data.podcast.ApplePodcastRepository
+import com.libreplayer.data.podcast.PodcastLibraryStore
+import androidx.compose.ui.platform.LocalContext
 import com.libreplayer.ui.screens.CatalogViewModel
 import com.libreplayer.ui.screens.CatalogSearchScreen
 import com.libreplayer.ui.screens.OfflinePlaylistsScreen
@@ -81,6 +94,16 @@ fun LibrePlayerApp(appContainer: AppContainer) {
     val libraryViewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.factory())
     val playbackViewModel: PlaybackViewModel = viewModel(factory = PlaybackViewModel.factory())
     val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory())
+    val context = LocalContext.current.applicationContext
+    val podcastLibrary = remember(context) { PodcastLibraryStore(context) }
+    val podcastViewModel: PodcastViewModel = viewModel(factory = viewModelFactory {
+        initializer { PodcastViewModel(ApplePodcastRepository(), podcastLibrary) }
+    })
+    val podcastState by podcastViewModel.state.collectAsStateWithLifecycle()
+    val sharedPlaybackState by playbackViewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(sharedPlaybackState.currentPodcast, sharedPlaybackState.isPlaying) {
+        if (sharedPlaybackState.isPlaying) sharedPlaybackState.currentPodcast?.let(podcastViewModel::markListened)
+    }
 
     val libraryState by libraryViewModel.state.collectAsStateWithLifecycle()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
@@ -103,20 +126,27 @@ fun LibrePlayerApp(appContainer: AppContainer) {
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = AppRoute.Home.route,
+                startDestination = AppRoute.Library.route,
                 modifier = Modifier.padding(innerPadding),
             ) {
-                composable(AppRoute.Home.route) {
-                    HomeScreen(
-                        libraryState = libraryState,
-                        settings = settings,
-                        onOpenLibrary = { navController.navigateTopLevel(AppRoute.Library.route) },
-                        onOpenSettings = { navController.navigate(AppRoute.Settings.route) },
-                        onOpenSearch = { navController.navigateTopLevel(AppRoute.Search.route) },
-                        onOpenPlaylist = { navController.navigate(AppRoute.PlaylistDetail.create(it)) },
-                        onOpenSmartPlaylist = { navController.navigate(AppRoute.SmartPlaylistDetail.create(it.name)) },
-                        onOpenAlbum = { navController.navigate(AppRoute.AlbumDetail.create(it)) },
-                        onPlaySongs = playbackViewModel::playSong,
+                composable(AppRoute.Podcasts.route) {
+                    val scope = rememberCoroutineScope()
+                    val latestVisible = currentRoute == AppRoute.Podcasts.route &&
+                        podcastState.selected == null && podcastState.query.isBlank()
+                    DisposableEffect(latestVisible) {
+                        podcastViewModel.setLatestVisible(latestVisible)
+                        onDispose { podcastViewModel.setLatestVisible(false) }
+                    }
+                    PodcastScreen(
+                        state = podcastState,
+                        onQueryChange = podcastViewModel::setQuery,
+                        onSearch = podcastViewModel::search,
+                        onSelectPodcast = podcastViewModel::select,
+                        onBack = podcastViewModel::back,
+                        onRetry = podcastViewModel::retry,
+                        onPlayEpisode = { episode -> scope.launch { appContainer.playbackConnection.playPodcast(episode) } },
+                        onFavoriteChange = podcastViewModel::setFavorite,
+                        onRefreshLatest = podcastViewModel::refreshLatest,
                     )
                 }
                 composable(AppRoute.Radio.route) {
@@ -161,6 +191,27 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                             }
                         }
                         when (selectedSection) {
+                        "podcast_favorites" -> {
+                            val scope = rememberCoroutineScope()
+                            val favoritesViewModel: PodcastViewModel = viewModel(key = "libraryPodcastFavorites", factory = viewModelFactory {
+                                initializer { PodcastViewModel(ApplePodcastRepository(), podcastLibrary) }
+                            })
+                            val favoritesState by favoritesViewModel.state.collectAsStateWithLifecycle()
+                            val latestVisible = currentRoute == AppRoute.Library.route && favoritesState.selected == null
+                            DisposableEffect(latestVisible) {
+                                favoritesViewModel.setLatestVisible(latestVisible)
+                                onDispose { favoritesViewModel.setLatestVisible(false) }
+                            }
+                            PodcastFavoritesScreen(
+                                state = favoritesState,
+                                onSelectPodcast = favoritesViewModel::select,
+                                onBack = favoritesViewModel::back,
+                                onRetry = favoritesViewModel::retry,
+                                onPlayEpisode = { episode -> scope.launch { appContainer.playbackConnection.playPodcast(episode) } },
+                                onFavoriteChange = favoritesViewModel::setFavorite,
+                                onRefreshLatest = favoritesViewModel::refreshLatest,
+                            )
+                        }
                         "radio_favorites" -> {
                             val radioViewModel: RadioViewModel = viewModel(key = "libraryRadioFavorites", factory = viewModelFactory {
                                 initializer { RadioViewModel(appContainer.radioRepository, appContainer.playbackConnection, initiallyFavorites = true) }
@@ -301,11 +352,59 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                         onBack = { navController.navigateUp() },
                     )
                 }
-                composable(AppRoute.Search.route) {
+                composable(AppRoute.Search.route) { entry ->
                     val catalogViewModel = catalogViewModel(appContainer, loadCatalog = true)
+                    val streamingViewModel: StreamingViewModel = viewModel(factory = viewModelFactory {
+                        initializer { StreamingViewModel(NewPipeStreamingRepository()) }
+                    })
+                    val streamingState by streamingViewModel.state.collectAsStateWithLifecycle()
+                    var streamingSearch by rememberSaveable { mutableStateOf(false) }
+                    var addFailed by remember { mutableStateOf(false) }
+                    val scope = rememberCoroutineScope()
+                    val artistQuery by entry.savedStateHandle.getStateFlow("artist_query", "").collectAsStateWithLifecycle()
+                    LaunchedEffect(artistQuery) {
+                        if (artistQuery.isNotBlank()) {
+                            catalogViewModel.setQuery(artistQuery)
+                            entry.savedStateHandle.remove<String>("artist_query")
+                        }
+                    }
                     val catalogState by catalogViewModel.state.collectAsStateWithLifecycle()
                     LaunchedEffect(catalogState.query) { libraryViewModel.setSearchQuery(catalogState.query) }
                     Column {
+                        Row(modifier = Modifier.padding(horizontal = 12.dp)) {
+                            FilterChip(selected = !streamingSearch, onClick = { streamingSearch = false },
+                                label = { androidx.compose.material3.Text(stringResource(R.string.streaming_catalog)) }, modifier = Modifier.padding(end = 8.dp))
+                            FilterChip(selected = streamingSearch, onClick = { streamingSearch = true },
+                                label = { androidx.compose.material3.Text("YouTube / SoundCloud") })
+                        }
+                        if (streamingSearch) {
+                            if (addFailed) androidx.compose.material3.Text(stringResource(R.string.streaming_add_error), color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+                            StreamingScreen(
+                                state = streamingState,
+                                onQueryChange = streamingViewModel::setQuery,
+                                onProviderChange = streamingViewModel::setProvider,
+                                onSearch = streamingViewModel::search,
+                                playlists = libraryState.playlists,
+                                onAddToPlaylist = { track, playlistId ->
+                                    scope.launch {
+                                        try {
+                                            appContainer.streamingPlaylistRepository.add(playlistId, track)
+                                            addFailed = false
+                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                            throw cancelled
+                                        } catch (_: Exception) {
+                                            addFailed = true
+                                        }
+                                    }
+                                },
+                                onPlay = { track ->
+                                    val revision = appContainer.playbackConnection.reservePlaybackRequest()
+                                    streamingViewModel.play(track) { selected, resolved ->
+                                        scope.launch { appContainer.playbackConnection.playStream(selected, resolved, revision) }
+                                    }
+                                },
+                            )
+                        } else {
                         androidx.compose.material3.TextButton(onClick = { navController.navigate(AppRoute.LocalSearch.route) }) {
                             androidx.compose.material3.Text(stringResource(R.string.plus_local_search))
                         }
@@ -324,6 +423,7 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                             onPlayLocal = playbackViewModel::playSong,
                             onOpenOfflinePlaylist = { navController.navigate(AppRoute.OfflinePlaylistDetail.create(it)) },
                         )
+                        }
                     }
                 }
                 composable(
@@ -405,6 +505,7 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                     arguments = listOf(navArgument("playlistId") { type = NavType.LongType }),
                 ) { backStackEntry ->
                     val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: -1L
+                    val scope = rememberCoroutineScope()
                     PlaylistDetailScreen(
                         playlistId = playlistId,
                         playlistName = libraryState.playlists.firstOrNull { it.id == playlistId }?.name ?: "Playlist",
@@ -412,6 +513,7 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                         settings = settings,
                         onBack = navController::navigateUp,
                         onPlaySongs = playbackViewModel::playSong,
+                        onPlayMixedQueue = { entries, index -> scope.launch { appContainer.playbackConnection.playMixedQueue(entries, index) } },
                         onToggleFavorite = libraryViewModel::toggleFavorite,
                         onRemoveSong = libraryViewModel::removeSongFromPlaylist,
                         onMoveSong = libraryViewModel::moveSongInPlaylist,
@@ -422,6 +524,7 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                     arguments = listOf(navArgument("type") { type = NavType.StringType }),
                 ) { backStackEntry ->
                     val type = backStackEntry.arguments?.getString("type").orEmpty()
+                    val scope = rememberCoroutineScope()
                     val smartType = runCatching { SmartPlaylistType.valueOf(type) }
                         .getOrDefault(SmartPlaylistType.FAVORITES)
                     PlaylistDetailScreen(
@@ -435,6 +538,7 @@ fun LibrePlayerApp(appContainer: AppContainer) {
                         settings = settings,
                         onBack = navController::navigateUp,
                         onPlaySongs = playbackViewModel::playSong,
+                        onPlayMixedQueue = { entries, index -> scope.launch { appContainer.playbackConnection.playMixedQueue(entries, index) } },
                         onToggleFavorite = libraryViewModel::toggleFavorite,
                     )
                 }
@@ -523,10 +627,9 @@ private fun BottomBarContent(
                             icon = {
                                 Icon(
                                     imageVector = destination.icon,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(destination.label),
                                 )
                             },
-                            label = { androidx.compose.material3.Text(stringResource(destination.label)) },
                         )
                     }
                 }
@@ -558,9 +661,9 @@ private data class TopLevelDestination(
 )
 
 private val topLevelRoutes = listOf(
-    TopLevelDestination(AppRoute.Home.route, R.string.plus_home, Icons.Filled.Home),
     TopLevelDestination(AppRoute.Search.route, R.string.plus_search, Icons.Filled.Search),
     TopLevelDestination(AppRoute.Radio.route, R.string.plus_radio, Icons.Filled.Radio),
+    TopLevelDestination(AppRoute.Podcasts.route, R.string.plus_podcasts, Icons.Filled.Podcasts),
     TopLevelDestination(AppRoute.Library.route, R.string.plus_library, Icons.Filled.LibraryMusic),
 )
 
@@ -568,7 +671,7 @@ private val topLevelRouteIds = topLevelRoutes.map(TopLevelDestination::route).to
 
 private fun androidx.navigation.NavHostController.navigateTopLevel(route: String) {
     navigate(route) {
-        popUpTo(AppRoute.Home.route) { saveState = true }
+        popUpTo(AppRoute.Library.route) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
@@ -577,6 +680,7 @@ private fun androidx.navigation.NavHostController.navigateTopLevel(route: String
 private val librarySections = listOf(
     "songs" to R.string.plus_music,
     "radio_favorites" to R.string.plus_radio_favorites,
+    "podcast_favorites" to R.string.plus_podcast_favorites,
     "downloads" to R.string.plus_downloads,
     "albums" to R.string.plus_albums,
     "artists" to R.string.plus_artists,

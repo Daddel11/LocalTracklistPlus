@@ -112,7 +112,7 @@ class RadioPlayerTest {
         compose.onNodeWithText(resources.getString(R.string.radio_player_live)).assertIsDisplayed()
         compose.onNodeWithText(resources.getString(R.string.radio_player_play))
             .performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithText(resources.getString(R.string.radio_player_back)).assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription(resources.getString(R.string.radio_player_back)).assertIsDisplayed().performClick()
         listOf("Next", "Previous", "Toggle shuffle", "Repeat mode", "Open queue", "Add favorite", "Remove favorite", "More actions")
             .forEach { compose.onNodeWithContentDescription(it).assertDoesNotExist() }
         compose.onNodeWithText("Audio details").assertDoesNotExist()
